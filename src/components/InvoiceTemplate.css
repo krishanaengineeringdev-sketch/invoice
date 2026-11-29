@@ -525,6 +525,20 @@ table {
   text-align: right;
 }
 
+.tax-summary.igst-summary td:nth-child(5) {
+  text-align: right;
+}
+
+.tax-summary.igst-summary td:nth-child(6) {
+  text-align: center;
+}
+
+.buyer-pos {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #000;
+}
+
 .tax-total {
   font-size: 12px;
   font-weight: 700;

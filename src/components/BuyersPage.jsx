@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import Navbar from './Navbar';
 import BuyerModal from './BuyerModal';
 import { formatGstinDisplay } from '../utils/buyerUtils';
+import { extractStateFromGstin, getStateByCode } from '../utils/gstUtils';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Users,
@@ -623,6 +624,17 @@ export default function BuyersPage() {
                     <span className="text-[10px] font-bold uppercase text-[#5C7A99] block">Email</span>
                     <span className="font-medium text-[#36454F]">{selectedBuyer.email || '—'}</span>
                   </div>
+                  {(() => {
+                    const st = selectedBuyer.state_code
+                      ? { code: selectedBuyer.state_code, name: selectedBuyer.state_name || getStateByCode(selectedBuyer.state_code)?.name }
+                      : extractStateFromGstin(selectedBuyer.gstin);
+                    return st ? (
+                      <div>
+                        <span className="text-[10px] font-bold uppercase text-[#5C7A99] block">State</span>
+                        <span className="font-medium text-[#36454F]">{st.name} ({st.code})</span>
+                      </div>
+                    ) : null;
+                  })()}
                 </div>
                 {selectedBuyer.notes && (
                   <div className="sm:col-span-2 pt-2 border-t border-slate-200/70">

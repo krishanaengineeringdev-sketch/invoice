@@ -23,7 +23,18 @@ import {
 } from 'lucide-react';
 import { numberToWords } from '../utils/numberToWords';
 import { saveBuyerToClients } from '../utils/buyerUtils';
+import {
+  DEFAULT_GST_RATE,
+  fetchSupplierCompanyProfile,
+  extractSupplierStateCode,
+  extractStateFromGstin,
+  getStateByCode,
+  resolveTaxType,
+  calculateGstBreakdown,
+  normalizeStateCode
+} from '../utils/gstUtils';
 import BuyerPicker from './BuyerPicker';
+import StateDropdown from './StateDropdown';
 
 // Indian Financial Year calculation helper (April 1 to March 31)
 function getIndianFinancialYear(dateObj = new Date()) {
@@ -63,6 +74,11 @@ export default function CreateQuotationPage() {
   const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
   const [saveAsNewBuyer, setSaveAsNewBuyer] = useState(true);
+  const [placeOfSupplyCode, setPlaceOfSupplyCode] = useState('');
+  const [placeOfSupplyName, setPlaceOfSupplyName] = useState('');
+  const [hasManualPlaceOfSupply, setHasManualPlaceOfSupply] = useState(false);
+  const [supplierStateCode, setSupplierStateCode] = useState('');
+  const [gstRate, setGstRate] = useState(DEFAULT_GST_RATE);
   const [buyerOrderNo, setBuyerOrderNo] = useState('');
   const [buyerOrderDate, setBuyerOrderDate] = useState('');
 
@@ -113,6 +129,19 @@ export default function CreateQuotationPage() {
     };
 
     fetchCatalog();
+
+    const loadSupplierProfile = async () => {
+      const profile = await fetchSupplierCompanyProfile();
+      if (profile) {
+        const supCode = extractSupplierStateCode(profile);
+        if (supCode) setSupplierStateCode(supCode);
+        const profileRate = Number(profile.gst_rate);
+        if (!isNaN(profileRate) && profileRate > 0) {
+          setGstRate(profileRate);
+        }
+      }
+    };
+    loadSupplierProfile();
   }, []);
 
   // Fetch Existing Quotation when editing or generate number for new
@@ -147,6 +176,22 @@ export default function CreateQuotationPage() {
             setBuyerGstin(qData.clients?.gstin || '');
             if (qData.clients?.phone) setBuyerPhone(qData.clients.phone);
             if (qData.clients?.email) setBuyerEmail(qData.clients.email);
+
+            const derivedFromGstin = extractStateFromGstin(qData.clients?.gstin || '');
+            const posCode = normalizeStateCode(qData.place_of_supply_code)
+              || normalizeStateCode(qData.clients?.state_code)
+              || derivedFromGstin?.code
+              || '';
+            const posName = qData.place_of_supply_name
+              || qData.clients?.state_name
+              || getStateByCode(posCode)?.name
+              || derivedFromGstin?.name
+              || '';
+            if (posCode) {
+              setPlaceOfSupplyCode(posCode);
+              setPlaceOfSupplyName(posName);
+              setHasManualPlaceOfSupply(true);
+            }
 
             if (qData.quotation_items && qData.quotation_items.length > 0) {
               const loadedItems = qData.quotation_items.map((item, idx) => ({
@@ -215,14 +260,15 @@ export default function CreateQuotationPage() {
     return Math.max(0, gross - discountAmt);
   };
 
-  // Recalculate totals
+  // Recalculate totals dynamically for CGST+SGST vs IGST
   const subtotal = items.reduce((acc, curr) => acc + (parseFloat(curr.amount) || 0), 0);
-  const cgst = subtotal * 0.09;
-  const sgst = subtotal * 0.09;
-  const totalTax = cgst + sgst;
-  const exactGrandTotal = subtotal + totalTax;
-  const grandTotal = Math.round(exactGrandTotal);
-  const roundOff = grandTotal - exactGrandTotal;
+  const activeTaxType = resolveTaxType(placeOfSupplyCode, supplierStateCode);
+  const gstBreakdown = calculateGstBreakdown({
+    subtotal,
+    gstRate,
+    taxType: activeTaxType
+  });
+  const { cgst, sgst, igst, totalTax, grandTotal, roundOff } = gstBreakdown;
 
   // Handlers for Row Actions
   const handleToggleRowMode = (itemId, mode) => {
@@ -324,6 +370,8 @@ export default function CreateQuotationPage() {
               name: buyerName.trim(),
               address: buyerAddress.trim(),
               gstin: buyerGstin.trim().toUpperCase(),
+              state_code: placeOfSupplyCode,
+              state_name: placeOfSupplyName,
               phone: buyerPhone.trim(),
               email: buyerEmail.trim()
             },
@@ -342,32 +390,63 @@ export default function CreateQuotationPage() {
         quotation_date: quotationDate,
         valid_until: validUntil || null,
         client_id: resolvedClientId,
+        tax_type: activeTaxType,
         cgst_amount: cgst,
         sgst_amount: sgst,
+        igst_amount: igst,
+        place_of_supply_code: placeOfSupplyCode || null,
+        place_of_supply_name: placeOfSupplyName || null,
         rounded_off: roundOff,
         total_amount: grandTotal,
         status: status || 'draft'
+      };
+
+      const stripMissingQuoteCol = (err, payloadObj) => {
+        const msg = String(err?.message || '');
+        if (err?.code === '42703' || err?.code === 'PGRST204' || msg.includes('schema cache') || msg.includes('does not exist')) {
+          for (const col of ['tax_type', 'igst_amount', 'place_of_supply_code', 'place_of_supply_name']) {
+            if (msg.includes(col) && Object.prototype.hasOwnProperty.call(payloadObj, col)) {
+              delete payloadObj[col];
+              return true;
+            }
+          }
+        }
+        return false;
       };
 
       let targetQuotationId = id;
 
       if (id) {
         // UPDATE EXISTING
-        const { error: updateErr } = await supabase
-          .from('quotations')
-          .update(quotationPayload)
-          .eq('id', id);
+        let workingPayload = { ...quotationPayload };
+        let updateErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const res = await supabase
+            .from('quotations')
+            .update(workingPayload)
+            .eq('id', id);
+          updateErr = res.error;
+          if (!updateErr || !stripMissingQuoteCol(updateErr, workingPayload)) break;
+        }
 
         if (updateErr) throw new Error(updateErr.message || 'Failed to update quotation.');
 
         await supabase.from('quotation_items').delete().eq('quotation_id', id);
       } else {
         // CREATE NEW
-        const { data: qData, error: insertErr } = await supabase
-          .from('quotations')
-          .insert(quotationPayload)
-          .select()
-          .single();
+        let workingPayload = { ...quotationPayload };
+        let qData = null;
+        let insertErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const res = await supabase
+            .from('quotations')
+            .insert(workingPayload)
+            .select()
+            .single();
+          qData = res.data;
+          insertErr = res.error;
+          if (!insertErr || !stripMissingQuoteCol(insertErr, workingPayload)) break;
+        }
 
         if (insertErr) throw new Error(insertErr.message || 'Failed to save quotation.');
         targetQuotationId = qData?.id;
@@ -563,9 +642,17 @@ export default function CreateQuotationPage() {
                   setSelectedClientId(buyer.id || null);
                   setBuyerName(buyer.name || '');
                   setBuyerAddress(buyer.address || '');
-                  setBuyerGstin((buyer.gstin || '').toUpperCase());
+                  const upperGstin = (buyer.gstin || '').toUpperCase();
+                  setBuyerGstin(upperGstin);
                   setBuyerPhone(buyer.phone || '');
                   setBuyerEmail(buyer.email || '');
+
+                  const derived = extractStateFromGstin(upperGstin);
+                  const bCode = normalizeStateCode(buyer.state_code) || derived?.code || '';
+                  const bName = buyer.state_name || getStateByCode(bCode)?.name || derived?.name || '';
+                  setPlaceOfSupplyCode(bCode);
+                  setPlaceOfSupplyName(bName);
+                  setHasManualPlaceOfSupply(false);
                 }}
                 saveAsNew={saveAsNewBuyer}
                 onSaveAsNewChange={setSaveAsNewBuyer}
@@ -593,7 +680,17 @@ export default function CreateQuotationPage() {
                     maxLength={15}
                     placeholder="24AAACL1212K1ZM"
                     value={buyerGstin}
-                    onChange={(e) => setBuyerGstin(e.target.value.toUpperCase())}
+                    onChange={(e) => {
+                      const val = e.target.value.toUpperCase();
+                      setBuyerGstin(val);
+                      if (!hasManualPlaceOfSupply) {
+                        const extracted = extractStateFromGstin(val);
+                        if (extracted) {
+                          setPlaceOfSupplyCode(extracted.code);
+                          setPlaceOfSupplyName(extracted.name);
+                        }
+                      }
+                    }}
                     className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none uppercase"
                   />
                 </div>
@@ -642,6 +739,38 @@ export default function CreateQuotationPage() {
                     className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
                   />
                 </div>
+              </div>
+
+              {/* Place of Supply */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-semibold text-[#36454F]">
+                    Place of Supply (Delivery State)
+                  </label>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      activeTaxType === 'igst'
+                        ? 'bg-indigo-100 text-indigo-800 border border-indigo-200'
+                        : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    }`}
+                  >
+                    {activeTaxType === 'igst' ? 'Inter-state: IGST' : 'Intra-state: CGST + SGST'}
+                  </span>
+                </div>
+                <StateDropdown
+                  valueCode={placeOfSupplyCode}
+                  valueName={placeOfSupplyName}
+                  onChange={(st) => {
+                    setPlaceOfSupplyCode(st.code);
+                    setPlaceOfSupplyName(st.name);
+                    setHasManualPlaceOfSupply(true);
+                  }}
+                  placeholder={
+                    !buyerGstin.trim()
+                      ? 'Unregistered buyer — pick Place of Supply state...'
+                      : 'Select Place of Supply state...'
+                  }
+                />
               </div>
             </div>
           </div>
@@ -866,9 +995,20 @@ export default function CreateQuotationPage() {
 
           <div className="lg:col-span-5">
             <div className="bg-[#36454F] text-white rounded-2xl p-6 shadow-md border border-[#36454F] space-y-3">
-              <h3 className="text-xs font-bold text-[#F2A104] uppercase tracking-wider pb-2 border-b border-white/10">
-                Tax & Quotation Summary
-              </h3>
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                <h3 className="text-xs font-bold text-[#F2A104] uppercase tracking-wider">
+                  Tax & Quotation Summary
+                </h3>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    activeTaxType === 'igst'
+                      ? 'bg-indigo-500/30 text-indigo-200 border border-indigo-400/40'
+                      : 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40'
+                  }`}
+                >
+                  {activeTaxType === 'igst' ? 'Inter-state: IGST' : 'Intra-state: CGST + SGST'}
+                </span>
+              </div>
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between items-center text-slate-300">
@@ -878,22 +1018,33 @@ export default function CreateQuotationPage() {
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center text-slate-300">
-                  <span>CGST (@ 9%)</span>
-                  <span className="font-mono font-semibold text-white">
-                    ₹ {cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
+                {activeTaxType === 'igst' ? (
+                  <div className="flex justify-between items-center text-slate-300">
+                    <span>IGST (@ {gstRate}%)</span>
+                    <span className="font-mono font-semibold text-white">
+                      ₹ {igst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex justify-between items-center text-slate-300">
+                      <span>CGST (@ {gstRate / 2}%)</span>
+                      <span className="font-mono font-semibold text-white">
+                        ₹ {cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
 
-                <div className="flex justify-between items-center text-slate-300">
-                  <span>SGST (@ 9%)</span>
-                  <span className="font-mono font-semibold text-white">
-                    ₹ {sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
+                    <div className="flex justify-between items-center text-slate-300">
+                      <span>SGST (@ {gstRate / 2}%)</span>
+                      <span className="font-mono font-semibold text-white">
+                        ₹ {sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </>
+                )}
 
                 <div className="flex justify-between items-center text-[#5C7A99] pt-1 border-t border-white/10 text-[11px]">
-                  <span>Total GST (18%)</span>
+                  <span>Total GST ({gstRate}%)</span>
                   <span className="font-mono font-semibold text-slate-200">
                     ₹ {totalTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>

@@ -34,6 +34,9 @@ export const exportInvoicesToTally = (invoicesData) => {
     const partyName = inv.buyer_name || inv.clients?.name || inv.client_name || 'Cash Sales';
     const partyGstin = inv.buyer_gstin || inv.clients?.gstin || inv.client_gstin || 'URP';
     const totalAmt = parseFloat(inv.total_amount) || 0;
+    const isIgst = inv.tax_type === 'igst' || Number(inv.igst_amount) > 0;
+    const taxTypeLabel = isIgst ? 'IGST' : 'CGST+SGST';
+    const gstRatePct = Number(inv.gst_rate) > 0 ? Number(inv.gst_rate) : 18;
     const items = inv.invoice_items || [];
 
     if (items.length > 0) {
@@ -45,8 +48,9 @@ export const exportInvoicesToTally = (invoicesData) => {
           ? parseFloat(item.amount)
           : qty * rate * (1 - disc / 100);
 
-        const itemCgst = parseFloat((amt * 0.09).toFixed(2));
-        const itemSgst = parseFloat((amt * 0.09).toFixed(2));
+        const itemCgst = isIgst ? 0 : parseFloat((amt * (gstRatePct / 200)).toFixed(2));
+        const itemSgst = isIgst ? 0 : parseFloat((amt * (gstRatePct / 200)).toFixed(2));
+        const itemIgst = isIgst ? parseFloat((amt * (gstRatePct / 100)).toFixed(2)) : 0;
 
         rows.push({
           'Voucher Type': 'Sales',
@@ -54,6 +58,10 @@ export const exportInvoicesToTally = (invoicesData) => {
           'Date': dateStr,
           'Party Name': partyName,
           'Party GSTIN': partyGstin,
+          'Tax Type': taxTypeLabel,
+          'Place of Supply': inv.place_of_supply_name
+            ? `${inv.place_of_supply_name} (${inv.place_of_supply_code || ''})`
+            : '',
           'Item Name': item.description || item.name || 'Material Item',
           'HSN/SAC': item.hsn_sac || item.hsn || '',
           'Quantity': qty,
@@ -62,13 +70,15 @@ export const exportInvoicesToTally = (invoicesData) => {
           'Amount': parseFloat(amt.toFixed(2)),
           'CGST Amount': itemCgst,
           'SGST Amount': itemSgst,
+          'IGST Amount': itemIgst,
           'Total Amount': parseFloat(totalAmt.toFixed(2)),
         });
       });
     } else {
-      const subtotal = parseFloat(inv.taxable_subtotal) || parseFloat(inv.subtotal) || (totalAmt / 1.18);
-      const cgst = parseFloat(inv.cgst_amount) || parseFloat((subtotal * 0.09).toFixed(2));
-      const sgst = parseFloat(inv.sgst_amount) || parseFloat((subtotal * 0.09).toFixed(2));
+      const subtotal = parseFloat(inv.taxable_subtotal) || parseFloat(inv.subtotal) || (totalAmt / (1 + gstRatePct / 100));
+      const cgst = isIgst ? 0 : (parseFloat(inv.cgst_amount) || parseFloat((subtotal * (gstRatePct / 200)).toFixed(2)));
+      const sgst = isIgst ? 0 : (parseFloat(inv.sgst_amount) || parseFloat((subtotal * (gstRatePct / 200)).toFixed(2)));
+      const igst = isIgst ? (parseFloat(inv.igst_amount) || parseFloat((subtotal * (gstRatePct / 100)).toFixed(2))) : 0;
 
       rows.push({
         'Voucher Type': 'Sales',
@@ -76,6 +86,10 @@ export const exportInvoicesToTally = (invoicesData) => {
         'Date': dateStr,
         'Party Name': partyName,
         'Party GSTIN': partyGstin,
+        'Tax Type': taxTypeLabel,
+        'Place of Supply': inv.place_of_supply_name
+          ? `${inv.place_of_supply_name} (${inv.place_of_supply_code || ''})`
+          : '',
         'Item Name': 'General Material Supply',
         'HSN/SAC': '',
         'Quantity': 1,
@@ -84,6 +98,7 @@ export const exportInvoicesToTally = (invoicesData) => {
         'Amount': parseFloat(subtotal.toFixed(2)),
         'CGST Amount': cgst,
         'SGST Amount': sgst,
+        'IGST Amount': igst,
         'Total Amount': parseFloat(totalAmt.toFixed(2)),
       });
     }

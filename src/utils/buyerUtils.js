@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { extractStateFromGstin, normalizeStateCode, getStateByCode } from './gstUtils';
 
 export const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
@@ -46,7 +47,7 @@ function extractMissingColumn(err) {
   if (!err) return null;
   const msg = String(err.message || '');
   if (err.code === '42703' || err.code === 'PGRST204' || msg.includes('schema cache') || msg.includes('does not exist')) {
-    const optionalCols = ['phone', 'email', 'notes'];
+    const optionalCols = ['phone', 'email', 'notes', 'state_code', 'state_name'];
     for (const col of optionalCols) {
       if (msg.includes(`'${col}'`) || msg.includes(`"${col}"`) || msg.includes(`.${col}`) || msg.includes(` ${col} `)) {
         return col;
@@ -91,6 +92,22 @@ export async function saveBuyerToClients(rawBuyer, { mode = 'upsert', editingId 
   if (rawBuyer.notes !== undefined) {
     const nt = String(rawBuyer.notes || '').trim();
     if (nt || mode === 'edit') basePayload.notes = nt || null;
+  }
+
+  // State code & state name (auto-derive from GSTIN if not explicitly provided)
+  const derivedState = extractStateFromGstin(gstinCheck.value);
+  const explicitCode = normalizeStateCode(rawBuyer.state_code);
+  const resolvedCode = explicitCode || derivedState?.code || '';
+  const resolvedName = String(rawBuyer.state_name || '').trim()
+    || getStateByCode(resolvedCode)?.name
+    || derivedState?.name
+    || '';
+
+  if (resolvedCode || mode === 'edit') {
+    basePayload.state_code = resolvedCode || null;
+  }
+  if (resolvedName || mode === 'edit') {
+    basePayload.state_name = resolvedName || null;
   }
 
   if (mode === 'create') {

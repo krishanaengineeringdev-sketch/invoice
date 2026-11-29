@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2, AlertCircle, Building2, CheckCircle2 } from 'lucide-react';
 import { saveBuyerToClients, validateGstin } from '../utils/buyerUtils';
+import { extractStateFromGstin, getStateByCode, normalizeStateCode } from '../utils/gstUtils';
+import StateDropdown from './StateDropdown';
 
 export default function BuyerModal({
   isOpen,
@@ -12,6 +14,9 @@ export default function BuyerModal({
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [gstin, setGstin] = useState('');
+  const [stateCode, setStateCode] = useState('');
+  const [stateName, setStateName] = useState('');
+  const [hasManualState, setHasManualState] = useState(false);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
@@ -24,7 +29,14 @@ export default function BuyerModal({
     if (editingBuyer) {
       setName(editingBuyer.name || '');
       setAddress(editingBuyer.address || '');
-      setGstin((editingBuyer.gstin || '').toUpperCase());
+      const upperGstin = (editingBuyer.gstin || '').toUpperCase();
+      setGstin(upperGstin);
+      const derived = extractStateFromGstin(upperGstin);
+      const initCode = normalizeStateCode(editingBuyer.state_code) || derived?.code || '';
+      const initName = editingBuyer.state_name || getStateByCode(initCode)?.name || derived?.name || '';
+      setStateCode(initCode);
+      setStateName(initName);
+      setHasManualState(Boolean(editingBuyer.state_code));
       setPhone(editingBuyer.phone || '');
       setEmail(editingBuyer.email || '');
       setNotes(editingBuyer.notes || '');
@@ -32,6 +44,9 @@ export default function BuyerModal({
       setName(initialName || '');
       setAddress('');
       setGstin('');
+      setStateCode('');
+      setStateName('');
+      setHasManualState(false);
       setPhone('');
       setEmail('');
       setNotes('');
@@ -66,6 +81,8 @@ export default function BuyerModal({
           name: name.trim(),
           address: address.trim(),
           gstin: gstinValidation.value,
+          state_code: stateCode,
+          state_name: stateName,
           phone: phone.trim(),
           email: email.trim(),
           notes: notes.trim()
@@ -163,7 +180,15 @@ export default function BuyerModal({
                 type="text"
                 maxLength={15}
                 value={gstin}
-                onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  const val = e.target.value.toUpperCase();
+                  setGstin(val);
+                  const extracted = extractStateFromGstin(val);
+                  if (extracted && !hasManualState) {
+                    setStateCode(extracted.code);
+                    setStateName(extracted.name);
+                  }
+                }}
                 placeholder="33AAACL1234A1Z5"
                 className={`w-full px-3.5 py-2.5 bg-white border rounded-xl font-mono uppercase text-[#36454F] focus:ring-2 focus:outline-none min-h-[44px] ${
                   gstin && !gstinValidation.valid
@@ -193,6 +218,22 @@ export default function BuyerModal({
                 className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none min-h-[44px]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-[#36454F] mb-1">
+              State <span className="text-[11px] font-normal text-[#5C7A99]">(Auto-filled from GSTIN, editable)</span>
+            </label>
+            <StateDropdown
+              valueCode={stateCode}
+              valueName={stateName}
+              onChange={(st) => {
+                setStateCode(st.code);
+                setStateName(st.name);
+                setHasManualState(true);
+              }}
+              placeholder="Select buyer state..."
+            />
           </div>
 
           <div>

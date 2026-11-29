@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import './InvoiceTemplate.css';
 import { numberToWords } from '../utils/numberToWords';
 import { supabase } from '../lib/supabaseClient';
+import {
+  DEFAULT_GST_RATE,
+  extractSupplierStateCode,
+  extractStateFromGstin,
+  getStateByCode,
+  normalizeStateCode,
+  resolveTaxType
+} from '../utils/gstUtils';
 
 export function formatDateDMY(dateStr) {
   if (!dateStr) return '';
@@ -31,6 +39,9 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
   const isQuotation = type === 'quotation';
   const isChallan = type === 'challan';
 
+  const [companyProfile, setCompanyProfile] = useState(
+    data.company_profile || null
+  );
   const [companyEmail, setCompanyEmail] = useState(
     data.company_email || data.company_profile?.email || 'krishnaengg1966@gmail.com'
   );
@@ -38,39 +49,71 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
   useEffect(() => {
     let isMounted = true;
 
-    if (data.company_email || data.company_profile?.email) {
-      setCompanyEmail(data.company_email || data.company_profile?.email);
+    if (data.company_profile) {
+      setCompanyProfile(data.company_profile);
+      if (data.company_profile.email) setCompanyEmail(data.company_profile.email);
       return;
     }
 
-    async function fetchCompanyEmail() {
+    async function fetchCompanyProfile() {
       try {
         const { data: profile, error } = await supabase
           .from('company_profile')
-          .select('email')
+          .select('*')
           .limit(1)
           .maybeSingle();
 
-        if (!error && profile?.email && isMounted) {
-          setCompanyEmail(profile.email);
+        if (!error && profile && isMounted) {
+          setCompanyProfile(profile);
+          if (profile.email) setCompanyEmail(profile.email);
         }
       } catch (err) {
-        console.warn('Could not load company_profile email:', err);
+        console.warn('Could not load company_profile:', err);
       }
     }
 
-    fetchCompanyEmail();
+    fetchCompanyProfile();
 
     return () => {
       isMounted = false;
     };
-  }, [data.company_email, data.company_profile?.email]);
+  }, [data.company_email, data.company_profile]);
 
   // Buyer client resolution (prefer snapshot fields on the document, fallback to joined clients)
   const client = Array.isArray(data.clients) ? data.clients[0] : (data.clients || {});
   const buyerName = data.buyer_name || client.name || data.client_name || '';
   const buyerAddress = data.buyer_address || client.address || data.client_address || '';
   const buyerGstin = data.buyer_gstin || client.gstin || data.client_gstin || '';
+
+  // Supplier state code from company_profile.gstin & Place of Supply resolution
+  const supplierGstin = companyProfile?.gstin || data.supplier_gstin || '';
+  const supplierStateCode = extractSupplierStateCode({ gstin: supplierGstin });
+  const derivedFromBuyerGstin = extractStateFromGstin(buyerGstin);
+  const placeOfSupplyCode = normalizeStateCode(data.place_of_supply_code)
+    || normalizeStateCode(client.state_code)
+    || derivedFromBuyerGstin?.code
+    || supplierStateCode;
+  const placeOfSupplyName = data.place_of_supply_name
+    || client.state_name
+    || getStateByCode(placeOfSupplyCode)?.name
+    || derivedFromBuyerGstin?.name
+    || '';
+
+  // GST rate & tax type resolution (existing records default to cgst_sgst)
+  const gstRate = (() => {
+    const r = Number(data.gst_rate || companyProfile?.gst_rate);
+    return !isNaN(r) && r > 0 ? r : DEFAULT_GST_RATE;
+  })();
+  const halfRate = gstRate / 2;
+
+  const taxType = data.tax_type === 'igst' || Number(data.igst_amount) > 0
+    ? 'igst'
+    : data.tax_type === 'cgst_sgst'
+      ? 'cgst_sgst'
+      : (data.place_of_supply_code && supplierStateCode
+        ? resolveTaxType(data.place_of_supply_code, supplierStateCode)
+        : 'cgst_sgst');
+  const isIgst = taxType === 'igst';
 
   // Line items (supports invoice_items, quotation_items, or delivery_challan_items)
   const lineItems = data.delivery_challan_items || data.invoice_items || data.quotation_items || data.items || [];
@@ -86,23 +129,33 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
     return sum + amt;
   }, 0);
 
-  const cgstAmt = data.cgst_amount !== undefined && data.cgst_amount !== null
-    ? Number(data.cgst_amount)
-    : taxableSubtotal * 0.09;
+  const cgstAmt = isIgst
+    ? 0
+    : (data.cgst_amount !== undefined && data.cgst_amount !== null
+      ? Number(data.cgst_amount)
+      : taxableSubtotal * (halfRate / 100));
 
-  const sgstAmt = data.sgst_amount !== undefined && data.sgst_amount !== null
-    ? Number(data.sgst_amount)
-    : taxableSubtotal * 0.09;
+  const sgstAmt = isIgst
+    ? 0
+    : (data.sgst_amount !== undefined && data.sgst_amount !== null
+      ? Number(data.sgst_amount)
+      : taxableSubtotal * (halfRate / 100));
+
+  const igstAmt = isIgst
+    ? (data.igst_amount !== undefined && data.igst_amount !== null && Number(data.igst_amount) > 0
+      ? Number(data.igst_amount)
+      : taxableSubtotal * (gstRate / 100))
+    : 0;
+
+  const totalTax = cgstAmt + sgstAmt + igstAmt;
 
   const grandTotal = data.total_amount !== undefined && data.total_amount !== null
     ? Number(data.total_amount)
-    : Math.round(taxableSubtotal + cgstAmt + sgstAmt);
+    : Math.round(taxableSubtotal + totalTax);
 
   const roundedOff = data.rounded_off !== undefined && data.rounded_off !== null
     ? Number(data.rounded_off)
-    : grandTotal - (taxableSubtotal + cgstAmt + sgstAmt);
-
-  const totalTax = cgstAmt + sgstAmt;
+    : grandTotal - (taxableSubtotal + totalTax);
   const totalQty = lineItems.reduce((sum, item) => sum + (parseFloat(item.quantity) || 0), 0);
   const primaryUnit = (lineItems[0]?.per || 'NOS').toUpperCase();
 
@@ -134,8 +187,9 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
       hsnMap[hsn] = {
         hsn,
         taxableValue: 0,
-        cgstRate: 9,
-        sgstRate: 9
+        cgstRate: halfRate,
+        sgstRate: halfRate,
+        igstRate: gstRate
       };
     }
     hsnMap[hsn].taxableValue += amt;
@@ -146,8 +200,9 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
     hsnGroups = [{
       hsn: '8302',
       taxableValue: taxableSubtotal,
-      cgstRate: 9,
-      sgstRate: 9
+      cgstRate: halfRate,
+      sgstRate: halfRate,
+      igstRate: gstRate
     }];
   }
 
@@ -265,6 +320,13 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
 
           <strong>GSTIN/UIN:</strong>
           {buyerGstin ? ` ${buyerGstin}` : ' UNREGISTERED'}
+
+          {!isChallan && placeOfSupplyCode && (
+            <div className="buyer-pos">
+              <strong>Place of Supply:</strong>{' '}
+              {placeOfSupplyName ? `${placeOfSupplyName} (${placeOfSupplyCode})` : placeOfSupplyCode}
+            </div>
+          )}
 
         </div>
 
@@ -420,15 +482,24 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
               })}
 
               {/* Tax rows */}
-              <tr className="tax-row">
-                <td colSpan={7} className="tax-label">CGST</td>
-                <td>{fmt(cgstAmt)}</td>
-              </tr>
+              {isIgst ? (
+                <tr className="tax-row">
+                  <td colSpan={7} className="tax-label">IGST @ {gstRate}%</td>
+                  <td>{fmt(igstAmt)}</td>
+                </tr>
+              ) : (
+                <>
+                  <tr className="tax-row">
+                    <td colSpan={7} className="tax-label">CGST @ {halfRate}%</td>
+                    <td>{fmt(cgstAmt)}</td>
+                  </tr>
 
-              <tr className="tax-row">
-                <td colSpan={7} className="tax-label">SGST</td>
-                <td>{fmt(sgstAmt)}</td>
-              </tr>
+                  <tr className="tax-row">
+                    <td colSpan={7} className="tax-label">SGST @ {halfRate}%</td>
+                    <td>{fmt(sgstAmt)}</td>
+                  </tr>
+                </>
+              )}
 
               <tr className="round-row">
                 <td colSpan={7} className="round-label">Rounded off-</td>
@@ -484,52 +555,91 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
             </div>
           </div>
 
-          <table className="tax-summary">
-            <thead>
-              <tr>
-                <th rowSpan={2}>HSN / SAC</th>
-                <th rowSpan={2}>Taxable<br />Value</th>
-                <th colSpan={2}>Central Tax</th>
-                <th colSpan={2}>State Tax</th>
-                <th rowSpan={2}>Total<br />Tax</th>
-              </tr>
-              <tr>
-                <th>Rate</th>
-                <th>Amount</th>
-                <th>Rate</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {hsnGroups.map((grp) => {
-                const grpCgst = hsnGroups.length === 1 ? cgstAmt : grp.taxableValue * (grp.cgstRate / 100);
-                const grpSgst = hsnGroups.length === 1 ? sgstAmt : grp.taxableValue * (grp.sgstRate / 100);
-                const grpTax = grpCgst + grpSgst;
+          {isIgst ? (
+            <table className="tax-summary igst-summary">
+              <thead>
+                <tr>
+                  <th rowSpan={2}>HSN / SAC</th>
+                  <th rowSpan={2}>Taxable<br />Value</th>
+                  <th colSpan={2}>Integrated Tax</th>
+                  <th rowSpan={2}>Total<br />Tax</th>
+                </tr>
+                <tr>
+                  <th>Rate</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {hsnGroups.map((grp) => {
+                  const grpIgst = hsnGroups.length === 1 ? igstAmt : grp.taxableValue * (grp.igstRate / 100);
+                  return (
+                    <tr key={grp.hsn}>
+                      <td>{grp.hsn}</td>
+                      <td>{fmt(grp.taxableValue)}</td>
+                      <td>{grp.igstRate.toFixed(2)}%</td>
+                      <td>{fmt(grpIgst)}</td>
+                      <td>{fmt(grpIgst)}</td>
+                    </tr>
+                  );
+                })}
 
-                return (
-                  <tr key={grp.hsn}>
-                    <td>{grp.hsn}</td>
-                    <td>{fmt(grp.taxableValue)}</td>
-                    <td>{grp.cgstRate.toFixed(2)}%</td>
-                    <td>{fmt(grpCgst)}</td>
-                    <td>{grp.sgstRate.toFixed(2)}%</td>
-                    <td>{fmt(grpSgst)}</td>
-                    <td>{grpTax.toFixed(2)}</td>
-                  </tr>
-                );
-              })}
+                <tr className="tax-total">
+                  <td>Total</td>
+                  <td>{fmt(taxableSubtotal)}</td>
+                  <td></td>
+                  <td>{fmt(igstAmt)}</td>
+                  <td>{fmt(totalTax)}</td>
+                </tr>
+              </tbody>
+            </table>
+          ) : (
+            <table className="tax-summary">
+              <thead>
+                <tr>
+                  <th rowSpan={2}>HSN / SAC</th>
+                  <th rowSpan={2}>Taxable<br />Value</th>
+                  <th colSpan={2}>Central Tax</th>
+                  <th colSpan={2}>State Tax</th>
+                  <th rowSpan={2}>Total<br />Tax</th>
+                </tr>
+                <tr>
+                  <th>Rate</th>
+                  <th>Amount</th>
+                  <th>Rate</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {hsnGroups.map((grp) => {
+                  const grpCgst = hsnGroups.length === 1 ? cgstAmt : grp.taxableValue * (grp.cgstRate / 100);
+                  const grpSgst = hsnGroups.length === 1 ? sgstAmt : grp.taxableValue * (grp.sgstRate / 100);
+                  const grpTax = grpCgst + grpSgst;
 
-              <tr className="tax-total">
-                <td>Total</td>
-                <td>{fmt(taxableSubtotal)}</td>
-                <td></td>
-                <td>{fmt(cgstAmt)}</td>
-                <td></td>
-                <td>{fmt(sgstAmt)}</td>
-                <td>{fmt(totalTax)}</td>
-              </tr>
-            </tbody>
-          </table>
+                  return (
+                    <tr key={grp.hsn}>
+                      <td>{grp.hsn}</td>
+                      <td>{fmt(grp.taxableValue)}</td>
+                      <td>{grp.cgstRate.toFixed(2)}%</td>
+                      <td>{fmt(grpCgst)}</td>
+                      <td>{grp.sgstRate.toFixed(2)}%</td>
+                      <td>{fmt(grpSgst)}</td>
+                      <td>{grpTax.toFixed(2)}</td>
+                    </tr>
+                  );
+                })}
+
+                <tr className="tax-total">
+                  <td>Total</td>
+                  <td>{fmt(taxableSubtotal)}</td>
+                  <td></td>
+                  <td>{fmt(cgstAmt)}</td>
+                  <td></td>
+                  <td>{fmt(sgstAmt)}</td>
+                  <td>{fmt(totalTax)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
 
           <div className="tax-words">
             <strong>Tax Amount (in words):</strong>{' '}

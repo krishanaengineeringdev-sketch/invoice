@@ -161,33 +161,55 @@ export default function QuotationPreviewPage() {
         invoice_no: newInvoiceNo,
         invoice_date: new Date().toISOString().split('T')[0],
         client_id: quotation.client_id,
+        buyer_name: quotation.clients?.name || null,
+        buyer_address: quotation.clients?.address || null,
+        buyer_gstin: quotation.clients?.gstin || null,
+        tax_type: quotation.tax_type || 'cgst_sgst',
         cgst_amount: quotation.cgst_amount || 0,
         sgst_amount: quotation.sgst_amount || 0,
+        igst_amount: quotation.igst_amount || 0,
+        place_of_supply_code: quotation.place_of_supply_code || null,
+        place_of_supply_name: quotation.place_of_supply_name || null,
         rounded_off: quotation.rounded_off || 0,
         total_amount: quotation.total_amount || 0,
         status: 'pending',
-        payment_mode: '30 Days Net'
+        payment_mode: '30 Days Net',
+        quotation_id: quotation.id
       };
 
-      try {
-        invoicePayload.quotation_id = quotation.id;
-      } catch {}
+      const stripMissing = (err, obj) => {
+        const msg = String(err?.message || '');
+        if (err?.code === '42703' || err?.code === 'PGRST204' || msg.includes('schema cache') || msg.includes('does not exist')) {
+          for (const col of [
+            'quotation_id',
+            'buyer_name',
+            'buyer_address',
+            'buyer_gstin',
+            'tax_type',
+            'igst_amount',
+            'place_of_supply_code',
+            'place_of_supply_name'
+          ]) {
+            if (msg.includes(col) && Object.prototype.hasOwnProperty.call(obj, col)) {
+              delete obj[col];
+              return true;
+            }
+          }
+        }
+        return false;
+      };
 
-      let { data: newInvoice, error: invInsertErr } = await supabase
-        .from('invoices')
-        .insert(invoicePayload)
-        .select()
-        .single();
-
-      if (invInsertErr && invInsertErr.code === '42703') {
-        delete invoicePayload.quotation_id;
-        const retryResult = await supabase
+      let newInvoice = null;
+      let invInsertErr = null;
+      for (let attempt = 0; attempt < 9; attempt++) {
+        const res = await supabase
           .from('invoices')
           .insert(invoicePayload)
           .select()
           .single();
-        newInvoice = retryResult.data;
-        invInsertErr = retryResult.error;
+        newInvoice = res.data;
+        invInsertErr = res.error;
+        if (!invInsertErr || !stripMissing(invInsertErr, invoicePayload)) break;
       }
 
       if (invInsertErr || !newInvoice) {
