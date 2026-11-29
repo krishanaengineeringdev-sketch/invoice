@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,9 +15,13 @@ import {
   ArrowRight,
   Sparkles,
   MessageCircle,
-  Mail
+  Mail,
+  CheckCircle2,
+  AlertCircle,
+  X
 } from 'lucide-react';
-import { shareViaWhatsApp, shareViaEmail } from '../utils/shareUtils';
+import { shareDocumentPdf } from '../utils/shareUtils';
+import { useCachedPdf } from '../utils/useCachedPdf';
 import ShareEmailModal from './ShareEmailModal';
 import { numberToWords } from '../utils/numberToWords';
 import InvoiceTemplate from './InvoiceTemplate';
@@ -28,6 +32,9 @@ export default function QuotationPreviewPage() {
 
   const [quotation, setQuotation] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareToast, setShareToast] = useState(null);
+  const [shareError, setShareError] = useState(null);
   const [shareEmailData, setShareEmailData] = useState(null);
   const [error, setError] = useState(null);
 
@@ -36,6 +43,9 @@ export default function QuotationPreviewPage() {
   const [showConvertModal, setShowConvertModal] = useState(false);
   const [convertError, setConvertError] = useState(null);
   const [isFullSize, setIsFullSize] = useState(false);
+  const templateRef = useRef(null);
+
+  const { pdfBlob, isPreparingPdf } = useCachedPdf(templateRef, [quotation]);
 
   useEffect(() => {
     const fetchQuotationDetails = async () => {
@@ -51,7 +61,7 @@ export default function QuotationPreviewPage() {
 
         const { data, error: fetchErr } = await supabase
           .from('quotations')
-          .select('*, clients(name, address, gstin), quotation_items(*)')
+          .select('*, clients(*), quotation_items(*)')
           .eq('id', id)
           .single();
 
@@ -83,28 +93,38 @@ export default function QuotationPreviewPage() {
     window.print();
   };
 
-  const handleWhatsAppShare = () => {
-    if (!quotation) return;
-    shareViaWhatsApp({
-      type: 'Quotation',
-      number: quotation.quotation_no,
-      date: formatDate(quotation.quotation_date),
-      amount: quotation.total_amount,
-      buyerName: quotation.clients?.name || ''
-    });
+  const triggerShare = async (channel) => {
+    if (!quotation || !pdfBlob || isPreparingPdf || isSharing) return;
+    setIsSharing(true);
+    setShareToast(null);
+    setShareError(null);
+    try {
+      await shareDocumentPdf({
+        channel,
+        pdfBlob,
+        type: 'Quotation',
+        number: quotation.quotation_no,
+        date: formatDate(quotation.quotation_date),
+        amount: quotation.total_amount,
+        buyerName: quotation.clients?.name || '',
+        buyerPhone: quotation.clients?.phone || '',
+        buyerEmail: quotation.clients?.email || '',
+        onToast: (msg) => {
+          setShareToast(msg);
+          setTimeout(() => setShareToast(null), 5000);
+        },
+        onError: (errMsg) => {
+          setShareError(errMsg);
+          setTimeout(() => setShareError(null), 5000);
+        }
+      });
+    } finally {
+      setIsSharing(false);
+    }
   };
 
-  const handleEmailShare = () => {
-    if (!quotation) return;
-    setShareEmailData({
-      type: 'Quotation',
-      number: quotation.quotation_no,
-      date: formatDate(quotation.quotation_date),
-      amount: quotation.total_amount,
-      buyerName: quotation.clients?.name || '',
-      buyerEmail: quotation.clients?.email || ''
-    });
-  };
+  const handleWhatsAppShare = () => triggerShare('whatsapp');
+  const handleEmailShare = () => triggerShare('email');
 
   // Convert Quotation to Invoice
   const handleConvertQuotation = async () => {
@@ -305,24 +325,62 @@ export default function QuotationPreviewPage() {
 
             <button
               onClick={handleWhatsAppShare}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-              title="Share quotation via WhatsApp"
+              disabled={isPreparingPdf || !pdfBlob || isSharing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+              title="Share PDF via WhatsApp (Choose WhatsApp / Gmail in the next screen)"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>Share via WhatsApp</span>
+              {isPreparingPdf || isSharing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <MessageCircle className="w-3.5 h-3.5" />
+              )}
+              <span>{isPreparingPdf ? 'Preparing PDF...' : 'Share via WhatsApp'}</span>
             </button>
 
             <button
               onClick={handleEmailShare}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-              title="Share quotation via Email"
+              disabled={isPreparingPdf || !pdfBlob || isSharing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+              title="Share PDF via Email (Choose WhatsApp / Gmail in the next screen)"
             >
-              <Mail className="w-3.5 h-3.5" />
-              <span>Share via Email</span>
+              {isPreparingPdf || isSharing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Mail className="w-3.5 h-3.5" />
+              )}
+              <span>{isPreparingPdf ? 'Preparing PDF...' : 'Share via Email'}</span>
             </button>
           </div>
         </div>
       </header>
+
+      {/* Share Toast & Error Banners */}
+      {shareToast && (
+        <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
+          <div className="bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-md flex items-center justify-between text-xs font-bold">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{shareToast}</span>
+            </div>
+            <button onClick={() => setShareToast(null)} className="p-1 hover:bg-white/20 rounded-lg cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+      {shareError && (
+        <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
+          <div className="bg-rose-500 text-white px-5 py-3 rounded-xl shadow-md flex items-center justify-between text-xs font-bold">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{shareError}</span>
+            </div>
+            <button onClick={() => setShareError(null)} className="p-1 hover:bg-white/20 rounded-lg cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Action Buttons 2x2 Grid (Visible only on < md screens) */}
       <div className="md:hidden max-w-6xl w-full mx-auto px-3 pt-3 space-y-2 print:hidden">
@@ -352,20 +410,33 @@ export default function QuotationPreviewPage() {
           </button>
           <button
             onClick={handleWhatsAppShare}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-            title="Share quotation via WhatsApp"
+            disabled={isPreparingPdf || !pdfBlob || isSharing}
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+            title="Share PDF via WhatsApp"
           >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>WhatsApp</span>
+            {isPreparingPdf || isSharing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <MessageCircle className="w-3.5 h-3.5" />
+            )}
+            <span>{isPreparingPdf ? 'Preparing PDF...' : 'WhatsApp'}</span>
           </button>
           <button
             onClick={handleEmailShare}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-            title="Share quotation via Email"
+            disabled={isPreparingPdf || !pdfBlob || isSharing}
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+            title="Share PDF via Email"
           >
-            <Mail className="w-3.5 h-3.5" />
-            <span>Email</span>
+            {isPreparingPdf || isSharing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Mail className="w-3.5 h-3.5" />
+            )}
+            <span>{isPreparingPdf ? 'Preparing PDF...' : 'Email'}</span>
           </button>
+          <p className="col-span-2 text-center text-[11px] text-[#5C7A99] font-medium pt-0.5">
+            Choose WhatsApp / Gmail in the next screen
+          </p>
         </div>
       </div>
 
@@ -386,7 +457,7 @@ export default function QuotationPreviewPage() {
       {/* Main Printable Quotation Document */}
       <main className="flex-1 w-full mx-auto p-2 sm:p-6 lg:p-8 print:p-0">
         <div className="w-full overflow-x-auto md:overflow-visible flex justify-center">
-          <div className={`invoice-scale-wrapper ${isFullSize ? 'full-size' : ''}`}>
+          <div ref={templateRef} className={`invoice-scale-wrapper ${isFullSize ? 'full-size' : ''}`}>
             <InvoiceTemplate data={quotation} type="quotation" />
           </div>
         </div>

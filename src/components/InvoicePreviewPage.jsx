@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { 
@@ -21,7 +21,8 @@ import {
   Copy,
   X
 } from 'lucide-react';
-import { shareViaWhatsApp, shareViaEmail } from '../utils/shareUtils';
+import { shareDocumentPdf } from '../utils/shareUtils';
+import { useCachedPdf } from '../utils/useCachedPdf';
 import ShareEmailModal from './ShareEmailModal';
 
 import { numberToWords } from '../utils/numberToWords';
@@ -35,12 +36,16 @@ export default function InvoicePreviewPage() {
   const [invoice, setInvoice] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSharing, setIsSharing] = useState(false);
+  const [shareToast, setShareToast] = useState(null);
   const [shareEmailData, setShareEmailData] = useState(null);
   const [error, setError] = useState(null);
   const [isFullSize, setIsFullSize] = useState(false);
   const [duplicatingId, setDuplicatingId] = useState(null);
   const [duplicateToastError, setDuplicateToastError] = useState(null);
   const [copyType, setCopyType] = useState('ORIGINAL FOR RECIPIENT');
+  const templateRef = useRef(null);
+
+  const { pdfBlob, isPreparingPdf } = useCachedPdf(templateRef, [invoice, copyType]);
 
   const duplicatedFrom = invoice?.duplicated_from || (
     invoice?.supplier_ref && invoice.supplier_ref.toLowerCase().includes('duplicate')
@@ -62,7 +67,7 @@ export default function InvoicePreviewPage() {
 
         const { data, error: fetchErr } = await supabase
           .from('invoices')
-          .select('*, clients(name, address, gstin), invoice_items(*)')
+          .select('*, clients(*), invoice_items(*)')
           .eq('id', id)
           .single();
 
@@ -94,28 +99,37 @@ export default function InvoicePreviewPage() {
     window.print();
   };
 
-  const handleWhatsAppShare = () => {
-    if (!invoice) return;
-    shareViaWhatsApp({
-      type: 'Invoice',
-      number: invoice.invoice_no,
-      date: formatDate(invoice.invoice_date),
-      amount: invoice.total_amount,
-      buyerName: invoice.buyer_name || invoice.clients?.name || invoice.client_name || ''
-    });
+  const triggerShare = async (channel) => {
+    if (!invoice || !pdfBlob || isPreparingPdf || isSharing) return;
+    setIsSharing(true);
+    setShareToast(null);
+    try {
+      await shareDocumentPdf({
+        channel,
+        pdfBlob,
+        type: 'Invoice',
+        number: invoice.invoice_no,
+        date: formatDate(invoice.invoice_date),
+        amount: invoice.total_amount,
+        buyerName: invoice.buyer_name || invoice.clients?.name || invoice.client_name || '',
+        buyerPhone: invoice.clients?.phone || '',
+        buyerEmail: invoice.clients?.email || '',
+        onToast: (msg) => {
+          setShareToast(msg);
+          setTimeout(() => setShareToast(null), 5000);
+        },
+        onError: (errMsg) => {
+          setDuplicateToastError(errMsg);
+          setTimeout(() => setDuplicateToastError(null), 5000);
+        }
+      });
+    } finally {
+      setIsSharing(false);
+    }
   };
 
-  const handleEmailShare = () => {
-    if (!invoice) return;
-    setShareEmailData({
-      type: 'Invoice',
-      number: invoice.invoice_no,
-      date: formatDate(invoice.invoice_date),
-      amount: invoice.total_amount,
-      buyerName: invoice.buyer_name || invoice.clients?.name || invoice.client_name || '',
-      buyerEmail: invoice.clients?.email || ''
-    });
-  };
+  const handleWhatsAppShare = () => triggerShare('whatsapp');
+  const handleEmailShare = () => triggerShare('email');
 
   const handleDuplicate = async () => {
     if (!invoice || !invoice.id) return;
@@ -295,24 +309,52 @@ export default function InvoicePreviewPage() {
             </button>
             <button
               onClick={handleWhatsAppShare}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-              title="Share invoice summary via WhatsApp"
+              disabled={isPreparingPdf || !pdfBlob || isSharing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+              title="Share PDF via WhatsApp (Choose WhatsApp / Gmail in the next screen)"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>Share via WhatsApp</span>
+              {isPreparingPdf || isSharing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <MessageCircle className="w-3.5 h-3.5" />
+              )}
+              <span>{isPreparingPdf ? 'Preparing PDF...' : 'Share via WhatsApp'}</span>
             </button>
             <button
               onClick={handleEmailShare}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-              title="Share invoice summary via Email"
+              disabled={isPreparingPdf || !pdfBlob || isSharing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+              title="Share PDF via Email (Choose WhatsApp / Gmail in the next screen)"
             >
-              <Mail className="w-3.5 h-3.5" />
-              <span>Share via Email</span>
+              {isPreparingPdf || isSharing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Mail className="w-3.5 h-3.5" />
+              )}
+              <span>{isPreparingPdf ? 'Preparing PDF...' : 'Share via Email'}</span>
             </button>
           </div>
 
         </div>
       </header>
+
+      {/* Share Toast Banner */}
+      {shareToast && (
+        <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
+          <div className="bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-md flex items-center justify-between animate-fade-in text-xs font-bold">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{shareToast}</span>
+            </div>
+            <button
+              onClick={() => setShareToast(null)}
+              className="p-1 hover:bg-white/20 rounded-lg transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Duplicate Error Toast Banner */}
       {duplicateToastError && (
@@ -386,20 +428,33 @@ export default function InvoicePreviewPage() {
           </button>
           <button
             onClick={handleWhatsAppShare}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-            title="Share invoice summary via WhatsApp"
+            disabled={isPreparingPdf || !pdfBlob || isSharing}
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+            title="Share PDF via WhatsApp"
           >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>WhatsApp</span>
+            {isPreparingPdf || isSharing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <MessageCircle className="w-3.5 h-3.5" />
+            )}
+            <span>{isPreparingPdf ? 'Preparing PDF...' : 'WhatsApp'}</span>
           </button>
           <button
             onClick={handleEmailShare}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-            title="Share invoice summary via Email"
+            disabled={isPreparingPdf || !pdfBlob || isSharing}
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+            title="Share PDF via Email"
           >
-            <Mail className="w-3.5 h-3.5" />
-            <span>Email</span>
+            {isPreparingPdf || isSharing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Mail className="w-3.5 h-3.5" />
+            )}
+            <span>{isPreparingPdf ? 'Preparing PDF...' : 'Email'}</span>
           </button>
+          <p className="col-span-2 text-center text-[11px] text-[#5C7A99] font-medium pt-0.5">
+            Choose WhatsApp / Gmail in the next screen
+          </p>
         </div>
       </div>
 
@@ -462,7 +517,7 @@ export default function InvoicePreviewPage() {
       {/* Main Printable Tax Invoice Document Container */}
       <main className="flex-1 w-full mx-auto p-2 sm:p-6 lg:p-8 print:p-0">
         <div className="w-full overflow-x-auto md:overflow-visible flex justify-center">
-          <div className={`invoice-scale-wrapper ${isFullSize ? 'full-size' : ''}`}>
+          <div ref={templateRef} className={`invoice-scale-wrapper ${isFullSize ? 'full-size' : ''}`}>
             <InvoiceTemplate data={invoice} type="invoice" copyType={copyType} />
           </div>
         </div>

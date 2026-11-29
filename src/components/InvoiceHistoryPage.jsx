@@ -35,13 +35,15 @@ import {
   Mail,
   Copy
 } from 'lucide-react';
-import { shareViaWhatsApp, shareViaEmail } from '../utils/shareUtils';
+import QuickShareRenderer from './QuickShareRenderer';
 import ShareEmailModal from './ShareEmailModal';
 
 export default function InvoiceHistoryPage() {
   const navigate = useNavigate();
   const { displayName } = useAuth();
   const [shareEmailData, setShareEmailData] = useState(null);
+  const [quickShareReq, setQuickShareReq] = useState(null);
+  const [sharingKey, setSharingKey] = useState(null);
 
   // Data & Loading States
   const [invoices, setInvoices] = useState([]);
@@ -58,6 +60,48 @@ export default function InvoiceHistoryPage() {
   // Duplication States
   const [duplicatingId, setDuplicatingId] = useState(null);
   const [duplicateToastError, setDuplicateToastError] = useState(null);
+
+  const handleQuickSharePdf = async (inv, channel) => {
+    if (!inv || sharingKey) return;
+    const key = `${inv.id}-${channel}`;
+    setSharingKey(key);
+    try {
+      const { data: fullInv, error: fetchErr } = await supabase
+        .from('invoices')
+        .select('*, clients(*), invoice_items(*)')
+        .eq('id', inv.id)
+        .single();
+
+      if (fetchErr || !fullInv) {
+        throw new Error(fetchErr?.message || 'Failed to load invoice for PDF sharing.');
+      }
+
+      setQuickShareReq({
+        docData: fullInv,
+        templateType: 'invoice',
+        shareType: 'Invoice',
+        channel,
+        number: fullInv.invoice_no,
+        date: formatDate(fullInv.invoice_date),
+        amount: fullInv.total_amount,
+        buyerName: fullInv.buyer_name || fullInv.clients?.name || fullInv.client_name || '',
+        buyerPhone: fullInv.clients?.phone || '',
+        buyerEmail: fullInv.clients?.email || '',
+        onToast: (msg) => {
+          setSuccessMessage(msg);
+          setTimeout(() => setSuccessMessage(''), 5000);
+        },
+        onError: (errMsg) => {
+          setDuplicateToastError(errMsg);
+          setTimeout(() => setDuplicateToastError(null), 5000);
+        }
+      });
+    } catch (err) {
+      setDuplicateToastError(err?.message || 'Failed to prepare invoice PDF.');
+      setTimeout(() => setDuplicateToastError(null), 5000);
+      setSharingKey(null);
+    }
+  };
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -546,31 +590,28 @@ export default function InvoiceHistoryPage() {
                       <Printer className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => shareViaWhatsApp({
-                        type: 'Invoice',
-                        number: inv.invoice_no,
-                        date: inv.invoice_date,
-                        amount: inv.total_amount,
-                        buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || ''
-                      })}
-                      className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                      title="Share via WhatsApp"
+                      onClick={() => handleQuickSharePdf(inv, 'whatsapp')}
+                      disabled={Boolean(sharingKey)}
+                      className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                      title="Share PDF via WhatsApp"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      {sharingKey === `${inv.id}-whatsapp` ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <MessageCircle className="w-4 h-4" />
+                      )}
                     </button>
                     <button
-                      onClick={() => setShareEmailData({
-                        type: 'Invoice',
-                        number: inv.invoice_no,
-                        date: inv.invoice_date,
-                        amount: inv.total_amount,
-                        buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || '',
-                        buyerEmail: inv.clients?.email || ''
-                      })}
-                      className="p-2 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                      title="Share via Email"
+                      onClick={() => handleQuickSharePdf(inv, 'email')}
+                      disabled={Boolean(sharingKey)}
+                      className="p-2 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                      title="Share PDF via Email"
                     >
-                      <Mail className="w-4 h-4" />
+                      {sharingKey === `${inv.id}-email` ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Mail className="w-4 h-4" />
+                      )}
                     </button>
                     <button
                       onClick={() => {
@@ -796,33 +837,30 @@ export default function InvoiceHistoryPage() {
 
                             {/* Share via WhatsApp */}
                             <button
-                              onClick={() => shareViaWhatsApp({
-                                type: 'Invoice',
-                                number: inv.invoice_no,
-                                date: inv.invoice_date,
-                                amount: inv.total_amount,
-                                buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || ''
-                              })}
-                              className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
-                              title="Share via WhatsApp"
+                              onClick={() => handleQuickSharePdf(inv, 'whatsapp')}
+                              disabled={Boolean(sharingKey)}
+                              className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                              title="Share PDF via WhatsApp"
                             >
-                              <MessageCircle className="w-4 h-4" />
+                              {sharingKey === `${inv.id}-whatsapp` ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <MessageCircle className="w-4 h-4" />
+                              )}
                             </button>
 
                             {/* Share via Email */}
                             <button
-                              onClick={() => setShareEmailData({
-                                type: 'Invoice',
-                                number: inv.invoice_no,
-                                date: inv.invoice_date,
-                                amount: inv.total_amount,
-                                buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || '',
-                                buyerEmail: inv.clients?.email || ''
-                              })}
-                              className="p-1.5 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer"
-                              title="Share via Email"
+                              onClick={() => handleQuickSharePdf(inv, 'email')}
+                              disabled={Boolean(sharingKey)}
+                              className="p-1.5 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                              title="Share PDF via Email"
                             >
-                              <Mail className="w-4 h-4" />
+                              {sharingKey === `${inv.id}-email` ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Mail className="w-4 h-4" />
+                              )}
                             </button>
 
                             {/* Delete (Trash icon) in warning red */}
@@ -999,6 +1037,15 @@ export default function InvoiceHistoryPage() {
           © {new Date().getFullYear()} Krishna Engineering · GST Invoice Management System
         </div>
       </footer>
+
+      {/* Off-screen PDF generator for quick-share */}
+      <QuickShareRenderer
+        shareRequest={quickShareReq}
+        onDone={() => {
+          setQuickShareReq(null);
+          setSharingKey(null);
+        }}
+      />
 
       {/* Email Share Modal */}
       <ShareEmailModal

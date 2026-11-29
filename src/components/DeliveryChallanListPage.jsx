@@ -24,12 +24,15 @@ import {
   Mail,
   Boxes
 } from 'lucide-react';
-import { shareViaWhatsApp, shareViaEmail } from '../utils/shareUtils';
+import QuickShareRenderer from './QuickShareRenderer';
 import ShareEmailModal from './ShareEmailModal';
 
 export default function DeliveryChallanListPage() {
   const navigate = useNavigate();
   const [shareEmailData, setShareEmailData] = useState(null);
+  const [quickShareReq, setQuickShareReq] = useState(null);
+  const [sharingKey, setSharingKey] = useState(null);
+  const [shareToast, setShareToast] = useState('');
 
   // State Management
   const [challans, setChallans] = useState([]);
@@ -132,40 +135,56 @@ export default function DeliveryChallanListPage() {
     navigate(`/invoice/new?challanId=${challan.id}`);
   };
 
-  // WhatsApp Share Helper
-  const handleWhatsAppShare = (challan) => {
-    const itemCount = challan.delivery_challan_items?.length || 0;
-    const hasTotalAmount = Boolean(challan.total_amount_text && String(challan.total_amount_text).trim());
-    const amountVal = hasTotalAmount
-      ? (String(challan.total_amount_text).includes('₹') ? String(challan.total_amount_text).trim() : `₹${String(challan.total_amount_text).trim()}`)
-      : `${itemCount} Item(s) (${challan.purpose || 'Job Work'})`;
+  const handleQuickSharePdf = async (challan, channel) => {
+    if (!challan || sharingKey) return;
+    const key = `${challan.id}-${channel}`;
+    setSharingKey(key);
+    try {
+      const { data: fullChallan, error: fetchErr } = await supabase
+        .from('delivery_challans')
+        .select('*, clients(*), delivery_challan_items(*)')
+        .eq('id', challan.id)
+        .single();
 
-    shareViaWhatsApp({
-      type: 'Delivery Challan',
-      number: challan.challan_no,
-      date: formatDate(challan.challan_date),
-      amount: amountVal,
-      buyerName: challan.clients?.name || ''
-    });
+      const docData = !fetchErr && fullChallan ? fullChallan : challan;
+      const itemCount = docData.delivery_challan_items?.length || 0;
+      const hasTotalAmount = Boolean(docData.total_amount_text && String(docData.total_amount_text).trim());
+      const amountVal = hasTotalAmount
+        ? (String(docData.total_amount_text).includes('₹') ? String(docData.total_amount_text).trim() : `₹${String(docData.total_amount_text).trim()}`)
+        : `${itemCount} Item(s) (${docData.purpose || 'Job Work'})`;
+
+      setQuickShareReq({
+        docData,
+        templateType: 'challan',
+        shareType: 'Delivery Challan',
+        channel,
+        number: docData.challan_no,
+        date: formatDate(docData.challan_date),
+        amount: amountVal,
+        buyerName: docData.clients?.name || '',
+        buyerPhone: docData.clients?.phone || '',
+        buyerEmail: docData.clients?.email || '',
+        onToast: (msg) => {
+          setShareToast(msg);
+          setTimeout(() => setShareToast(''), 5000);
+        },
+        onError: (errMsg) => {
+          setFetchError(errMsg);
+          setTimeout(() => setFetchError(null), 5000);
+        }
+      });
+    } catch (err) {
+      setFetchError(err?.message || 'Failed to prepare challan PDF.');
+      setTimeout(() => setFetchError(null), 5000);
+      setSharingKey(null);
+    }
   };
+
+  // WhatsApp Share Helper
+  const handleWhatsAppShare = (challan) => handleQuickSharePdf(challan, 'whatsapp');
 
   // Email Share Helper
-  const handleEmailShare = (challan) => {
-    const itemCount = challan.delivery_challan_items?.length || 0;
-    const hasTotalAmount = Boolean(challan.total_amount_text && String(challan.total_amount_text).trim());
-    const amountVal = hasTotalAmount
-      ? (String(challan.total_amount_text).includes('₹') ? String(challan.total_amount_text).trim() : `₹${String(challan.total_amount_text).trim()}`)
-      : `${itemCount} Item(s) (${challan.purpose || 'Job Work'})`;
-
-    setShareEmailData({
-      type: 'Delivery Challan',
-      number: challan.challan_no,
-      date: formatDate(challan.challan_date),
-      amount: amountVal,
-      buyerName: challan.clients?.name || '',
-      buyerEmail: ''
-    });
-  };
+  const handleEmailShare = (challan) => handleQuickSharePdf(challan, 'email');
 
   // Helper date formatter
   const formatDate = (dateStr) => {
@@ -642,6 +661,21 @@ export default function DeliveryChallanListPage() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Off-screen PDF generator for quick-share */}
+      <QuickShareRenderer
+        shareRequest={quickShareReq}
+        onDone={() => {
+          setQuickShareReq(null);
+          setSharingKey(null);
+        }}
+      />
+
+      {shareToast && (
+        <div className="fixed bottom-4 right-4 z-50 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-bold">
+          {shareToast}
+        </div>
+      )}
 
       {/* Share Email Modal */}
       <ShareEmailModal

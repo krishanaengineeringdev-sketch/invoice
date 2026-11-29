@@ -25,12 +25,15 @@ import {
   MessageCircle,
   Mail
 } from 'lucide-react';
-import { shareViaWhatsApp, shareViaEmail } from '../utils/shareUtils';
+import QuickShareRenderer from './QuickShareRenderer';
 import ShareEmailModal from './ShareEmailModal';
 
 export default function QuotationListPage() {
   const navigate = useNavigate();
   const [shareEmailData, setShareEmailData] = useState(null);
+  const [quickShareReq, setQuickShareReq] = useState(null);
+  const [sharingKey, setSharingKey] = useState(null);
+  const [shareToast, setShareToast] = useState('');
 
   // State Management
   const [quotations, setQuotations] = useState([]);
@@ -47,6 +50,48 @@ export default function QuotationListPage() {
   const [quotationToConvert, setQuotationToConvert] = useState(null);
   const [isConverting, setIsConverting] = useState(false);
   const [convertError, setConvertError] = useState(null);
+
+  const handleQuickSharePdf = async (item, channel) => {
+    if (!item || sharingKey) return;
+    const key = `${item.id}-${channel}`;
+    setSharingKey(key);
+    try {
+      const { data: fullQuote, error: qErr } = await supabase
+        .from('quotations')
+        .select('*, clients(*), quotation_items(*)')
+        .eq('id', item.id)
+        .single();
+
+      if (qErr || !fullQuote) {
+        throw new Error(qErr?.message || 'Failed to load quotation for PDF sharing.');
+      }
+
+      setQuickShareReq({
+        docData: fullQuote,
+        templateType: 'quotation',
+        shareType: 'Quotation',
+        channel,
+        number: fullQuote.quotation_no,
+        date: fullQuote.quotation_date,
+        amount: fullQuote.total_amount,
+        buyerName: fullQuote.clients?.name || '',
+        buyerPhone: fullQuote.clients?.phone || '',
+        buyerEmail: fullQuote.clients?.email || '',
+        onToast: (msg) => {
+          setShareToast(msg);
+          setTimeout(() => setShareToast(''), 5000);
+        },
+        onError: (errMsg) => {
+          setFetchError(errMsg);
+          setTimeout(() => setFetchError(null), 5000);
+        }
+      });
+    } catch (err) {
+      setFetchError(err?.message || 'Failed to prepare quotation PDF.');
+      setTimeout(() => setFetchError(null), 5000);
+      setSharingKey(null);
+    }
+  };
 
   // Fetch Quotations from Supabase
   const fetchQuotations = async () => {
@@ -488,32 +533,29 @@ export default function QuotationListPage() {
                           </Link>
 
                           <button
-                            onClick={() => shareViaWhatsApp({
-                              type: 'Quotation',
-                              number: item.quotation_no,
-                              date: item.quotation_date,
-                              amount: item.total_amount,
-                              buyerName: item.clients?.name || ''
-                            })}
-                            className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
-                            title="Share via WhatsApp"
+                            onClick={() => handleQuickSharePdf(item, 'whatsapp')}
+                            disabled={Boolean(sharingKey)}
+                            className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer disabled:opacity-50"
+                            title="Share PDF via WhatsApp"
                           >
-                            <MessageCircle className="w-4 h-4" />
+                            {sharingKey === `${item.id}-whatsapp` ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <MessageCircle className="w-4 h-4" />
+                            )}
                           </button>
 
                           <button
-                            onClick={() => setShareEmailData({
-                              type: 'Quotation',
-                              number: item.quotation_no,
-                              date: item.quotation_date,
-                              amount: item.total_amount,
-                              buyerName: item.clients?.name || '',
-                              buyerEmail: item.clients?.email || ''
-                            })}
-                            className="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 transition-colors cursor-pointer"
-                            title="Share via Email"
+                            onClick={() => handleQuickSharePdf(item, 'email')}
+                            disabled={Boolean(sharingKey)}
+                            className="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 transition-colors cursor-pointer disabled:opacity-50"
+                            title="Share PDF via Email"
                           >
-                            <Mail className="w-4 h-4" />
+                            {sharingKey === `${item.id}-email` ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Mail className="w-4 h-4" />
+                            )}
                           </button>
 
                           {item.status !== 'converted' && (
@@ -573,32 +615,29 @@ export default function QuotationListPage() {
                       </Link>
 
                       <button
-                        onClick={() => shareViaWhatsApp({
-                          type: 'Quotation',
-                          number: item.quotation_no,
-                          date: item.quotation_date,
-                          amount: item.total_amount,
-                          buyerName: item.clients?.name || ''
-                        })}
-                        className="p-2.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                        title="Share via WhatsApp"
+                        onClick={() => handleQuickSharePdf(item, 'whatsapp')}
+                        disabled={Boolean(sharingKey)}
+                        className="p-2.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                        title="Share PDF via WhatsApp"
                       >
-                        <MessageCircle className="w-4 h-4" />
+                        {sharingKey === `${item.id}-whatsapp` ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <MessageCircle className="w-4 h-4" />
+                        )}
                       </button>
 
                       <button
-                        onClick={() => setShareEmailData({
-                          type: 'Quotation',
-                          number: item.quotation_no,
-                          date: item.quotation_date,
-                          amount: item.total_amount,
-                          buyerName: item.clients?.name || '',
-                          buyerEmail: item.clients?.email || ''
-                        })}
-                        className="p-2.5 rounded-lg text-sky-600 hover:bg-sky-50 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                        title="Share via Email"
+                        onClick={() => handleQuickSharePdf(item, 'email')}
+                        disabled={Boolean(sharingKey)}
+                        className="p-2.5 rounded-lg text-sky-600 hover:bg-sky-50 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                        title="Share PDF via Email"
                       >
-                        <Mail className="w-4 h-4" />
+                        {sharingKey === `${item.id}-email` ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Mail className="w-4 h-4" />
+                        )}
                       </button>
 
                       {item.status !== 'converted' && (
@@ -742,6 +781,21 @@ export default function QuotationListPage() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Off-screen PDF generator for quick-share */}
+      <QuickShareRenderer
+        shareRequest={quickShareReq}
+        onDone={() => {
+          setQuickShareReq(null);
+          setSharingKey(null);
+        }}
+      />
+
+      {shareToast && (
+        <div className="fixed bottom-4 right-4 z-50 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-bold">
+          {shareToast}
+        </div>
+      )}
 
       {/* Email Share Modal */}
       <ShareEmailModal
