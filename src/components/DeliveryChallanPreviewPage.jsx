@@ -12,9 +12,10 @@ import {
   MessageCircle,
   Mail,
   CheckCircle2,
-  X
+  X,
+  Copy
 } from 'lucide-react';
-import { shareDocumentPdf } from '../utils/shareUtils';
+import { shareDocumentPdf, formatChallanAmountSummary } from '../utils/shareUtils';
 import { useCachedPdf } from '../utils/useCachedPdf';
 import ShareEmailModal from './ShareEmailModal';
 import { motion } from 'framer-motion';
@@ -62,6 +63,9 @@ export default function DeliveryChallanPreviewPage() {
           if ((finalData.total_manual === undefined || finalData.total_manual === null) && dexieRecord) {
             finalData.total_manual = dexieRecord.total_manual;
             finalData.total_text = dexieRecord.total_text;
+          }
+          if ((finalData.total_amount_label === undefined || finalData.total_amount_label === null) && dexieRecord) {
+            finalData.total_amount_label = dexieRecord.total_amount_label;
           }
           if ((finalData.total_amount_text === undefined || finalData.total_amount_text === null) && dexieRecord) {
             finalData.total_amount_text = dexieRecord.total_amount_text;
@@ -118,11 +122,7 @@ export default function DeliveryChallanPreviewPage() {
     setShareToast(null);
     setShareError(null);
     try {
-      const itemCount = challan.delivery_challan_items?.length || 0;
-      const hasTotalAmount = Boolean(challan.total_amount_text && String(challan.total_amount_text).trim());
-      const amountVal = hasTotalAmount
-        ? (String(challan.total_amount_text).includes('₹') ? String(challan.total_amount_text).trim() : `₹${String(challan.total_amount_text).trim()}`)
-        : `${itemCount} Item(s) (${challan.purpose || 'Job Work'})`;
+      const amountVal = formatChallanAmountSummary(challan);
 
       await shareDocumentPdf({
         channel,
@@ -270,6 +270,16 @@ export default function DeliveryChallanPreviewPage() {
               <span>Edit</span>
             </button>
 
+            {/* Duplicate Challan */}
+            <button
+              onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
+              title="Duplicate Delivery Challan"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Duplicate</span>
+            </button>
+
             {/* Print / Download */}
             <button
               onClick={handlePrint}
@@ -361,8 +371,16 @@ export default function DeliveryChallanPreviewPage() {
             <span>Edit Challan</span>
           </button>
           <button
+            onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
+            title="Duplicate Delivery Challan"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            <span>Duplicate</span>
+          </button>
+          <button
             onClick={handlePrint}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
+            className="min-h-[44px] col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print / PDF</span>

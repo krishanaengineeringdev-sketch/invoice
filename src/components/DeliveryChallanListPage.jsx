@@ -22,8 +22,10 @@ import {
   Sparkles,
   MessageCircle,
   Mail,
-  Boxes
+  Boxes,
+  Copy
 } from 'lucide-react';
+import { formatChallanAmountSummary } from '../utils/shareUtils';
 import QuickShareRenderer from './QuickShareRenderer';
 import ShareEmailModal from './ShareEmailModal';
 
@@ -147,11 +149,7 @@ export default function DeliveryChallanListPage() {
         .single();
 
       const docData = !fetchErr && fullChallan ? fullChallan : challan;
-      const itemCount = docData.delivery_challan_items?.length || 0;
-      const hasTotalAmount = Boolean(docData.total_amount_text && String(docData.total_amount_text).trim());
-      const amountVal = hasTotalAmount
-        ? (String(docData.total_amount_text).includes('₹') ? String(docData.total_amount_text).trim() : `₹${String(docData.total_amount_text).trim()}`)
-        : `${itemCount} Item(s) (${docData.purpose || 'Job Work'})`;
+      const amountVal = formatChallanAmountSummary(docData);
 
       setQuickShareReq({
         docData,
@@ -477,6 +475,15 @@ export default function DeliveryChallanListPage() {
                               <Pencil className="w-3.5 h-3.5" />
                             </Link>
 
+                            {/* Duplicate */}
+                            <button
+                              onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
+                              className="p-1.5 rounded-lg bg-purple-50 text-purple-600 hover:bg-purple-100 transition-colors cursor-pointer"
+                              title="Duplicate Challan"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+
                             {/* WhatsApp */}
                             <button
                               onClick={() => handleWhatsAppShare(challan)}
@@ -567,6 +574,14 @@ export default function DeliveryChallanListPage() {
                       >
                         <Pencil className="w-4 h-4" />
                       </Link>
+
+                      <button
+                        onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
+                        className="p-2.5 rounded-lg bg-purple-50 text-purple-600 hover:bg-purple-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                        title="Duplicate Challan"
+                      >
+                        <Copy className="w-4 h-4" />
+                      </button>
 
                       <button
                         onClick={() => handleWhatsAppShare(challan)}

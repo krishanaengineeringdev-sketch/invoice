@@ -52,6 +52,23 @@ export function formatWhatsAppPhone(phone) {
 }
 
 /**
+ * Formats Delivery Challan total amount summary for sharing (WhatsApp / Email),
+ * honoring custom total_amount_label and avoiding duplicate 'APPROX' prefix.
+ */
+export function formatChallanAmountSummary(challan = {}) {
+  const rawVal = String(challan.total_amount_text || '').trim();
+  if (!rawVal) {
+    const itemCount = challan.delivery_challan_items?.length || 0;
+    return `${itemCount} Item(s) (${challan.purpose || 'Job Work'})`;
+  }
+  if (/^approx/i.test(rawVal)) {
+    return rawVal;
+  }
+  const label = (String(challan.total_amount_label || 'APPROXIMATE VALUE').trim() || 'APPROXIMATE VALUE').toUpperCase();
+  return `${label}: ${rawVal}`;
+}
+
+/**
  * Generates formatted text summary message for sharing.
  */
 export function buildShareMessage({

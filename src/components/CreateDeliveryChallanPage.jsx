@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { 
   Building2, 
@@ -15,7 +15,8 @@ import {
   Loader2,
   Calendar,
   Sparkles,
-  Boxes
+  Boxes,
+  Copy
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './Navbar';
@@ -41,7 +42,11 @@ function getIndianFinancialYear(dateObj = new Date()) {
 
 export default function CreateDeliveryChallanPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams(); // ID present in Edit mode
+  const [searchParams] = useSearchParams();
+  const duplicateFromId = searchParams.get('duplicateFrom');
+  const [duplicateSourceNo, setDuplicateSourceNo] = useState(null);
 
   // Header Details State
   const [challanNo, setChallanNo] = useState('');
@@ -86,6 +91,7 @@ export default function CreateDeliveryChallanPage() {
   // Manual Total Quantity & Amount Override State
   const [totalManual, setTotalManual] = useState(false);
   const [totalText, setTotalText] = useState('');
+  const [totalAmountLabel, setTotalAmountLabel] = useState('APPROXIMATE VALUE');
   const [totalAmountText, setTotalAmountText] = useState('');
 
   // Loading & Alert States
@@ -140,6 +146,9 @@ export default function CreateDeliveryChallanPage() {
               challanData.total_manual = dexieRecord.total_manual;
               challanData.total_text = dexieRecord.total_text;
             }
+            if ((challanData.total_amount_label === undefined || challanData.total_amount_label === null) && dexieRecord) {
+              challanData.total_amount_label = dexieRecord.total_amount_label;
+            }
             if ((challanData.total_amount_text === undefined || challanData.total_amount_text === null) && dexieRecord) {
               challanData.total_amount_text = dexieRecord.total_amount_text;
             }
@@ -161,6 +170,7 @@ export default function CreateDeliveryChallanPage() {
             setClientId(challanData.client_id || '');
             setTotalManual(Boolean(challanData.total_manual));
             setTotalText(challanData.total_text || '');
+            setTotalAmountLabel(challanData.total_amount_label || 'APPROXIMATE VALUE');
             setTotalAmountText(challanData.total_amount_text || '');
 
             if (challanData.clients) {
@@ -220,11 +230,70 @@ export default function CreateDeliveryChallanPage() {
           const fy = getIndianFinancialYear();
           setChallanNo(`DC-1(${fy})`);
         }
+
+        // Handle Duplicate Challan flow
+        const dupState = location.state?.duplicateData;
+        let srcChallan = dupState || null;
+        if (!srcChallan && duplicateFromId) {
+          try {
+            const { data: fetchedSrc } = await supabase
+              .from('delivery_challans')
+              .select('*, clients(*), delivery_challan_items(*)')
+              .eq('id', duplicateFromId)
+              .single();
+            const dexieSrc = await getChallanFromDexie(duplicateFromId);
+            srcChallan = fetchedSrc || dexieSrc;
+            if (srcChallan && !srcChallan.total_amount_label && dexieSrc?.total_amount_label) {
+              srcChallan.total_amount_label = dexieSrc.total_amount_label;
+            }
+          } catch (dupErr) {
+            console.warn('Error fetching source challan for duplicate:', dupErr);
+          }
+        }
+
+        if (srcChallan) {
+          setDuplicateSourceNo(srcChallan.challan_no || duplicateFromId);
+          setChallanDate(new Date().toISOString().split('T')[0]);
+          setStatus('pending');
+          setBuyerOrderNo('');
+          setPurpose(srcChallan.purpose || 'Job Work');
+          setVehicleNo(srcChallan.vehicle_no || '');
+          setDispatchThrough(srcChallan.dispatch_through || 'ROAD');
+          setDestination(srcChallan.destination || 'COIMBATORE');
+          setTotalManual(Boolean(srcChallan.total_manual));
+          setTotalText(srcChallan.total_text || '');
+          setTotalAmountLabel(srcChallan.total_amount_label || 'APPROXIMATE VALUE');
+          setTotalAmountText(srcChallan.total_amount_text || '');
+
+          if (srcChallan.client_id) setClientId(srcChallan.client_id);
+          if (srcChallan.clients) {
+            setBuyerName(srcChallan.clients.name || '');
+            setBuyerAddress(srcChallan.clients.address || '');
+            setBuyerGstin(srcChallan.clients.gstin || '');
+            setBuyerPhone(srcChallan.clients.phone || '');
+            setBuyerEmail(srcChallan.clients.email || '');
+          }
+
+          if (srcChallan.delivery_challan_items && srcChallan.delivery_challan_items.length > 0) {
+            setItems(
+              srcChallan.delivery_challan_items.map((item, idx) => ({
+                id: idx + 1,
+                mode: 'new',
+                selectedMaterialId: '',
+                description: item.description || '',
+                hsn_sac: item.hsn_sac || '',
+                quantity: parseFloat(item.quantity) || 1,
+                per: item.per || 'NOS',
+                remarks: item.remarks || '',
+              }))
+            );
+          }
+        }
       }
     };
 
     initializeForm();
-  }, [id, navigate]);
+  }, [id, duplicateFromId, location.state, navigate]);
 
   // Handle client selection from catalog
   const handleClientSelect = (e) => {
@@ -391,29 +460,42 @@ export default function CreateDeliveryChallanPage() {
         destination: destination.trim() || 'COIMBATORE',
         total_manual: Boolean(totalManual),
         total_text: totalManual ? totalText.trim() : null,
+        total_amount_label: totalAmountLabel.trim() || 'APPROXIMATE VALUE',
         total_amount_text: totalAmountText.trim() || null,
+      };
+
+      const stripMissingChallanCol = (err, obj) => {
+        const msg = String(err?.message || '');
+        if (err?.code === '42703' || err?.code === 'PGRST204' || msg.includes('schema cache') || msg.includes('does not exist')) {
+          for (const col of ['total_manual', 'total_text', 'total_amount_label', 'total_amount_text']) {
+            if (msg.includes(col) && Object.prototype.hasOwnProperty.call(obj, col)) {
+              delete obj[col];
+              return true;
+            }
+          }
+          // Generic fallback if Postgres doesn't name the specific missing column in 42703
+          delete obj.total_manual;
+          delete obj.total_text;
+          delete obj.total_amount_label;
+          delete obj.total_amount_text;
+          return true;
+        }
+        return false;
       };
 
       let savedChallanId = id;
 
       if (id) {
         // UPDATE MODE
-        let { error: updateErr } = await supabase
-          .from('delivery_challans')
-          .update(challanPayload)
-          .eq('id', id);
-
-        if (updateErr && updateErr.code === '42703') {
-          // Columns total_manual / total_text / total_amount_text not in Postgres table yet
-          const fallbackPayload = { ...challanPayload };
-          delete fallbackPayload.total_manual;
-          delete fallbackPayload.total_text;
-          delete fallbackPayload.total_amount_text;
-          const retry = await supabase
+        let workingPayload = { ...challanPayload };
+        let updateErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const res = await supabase
             .from('delivery_challans')
-            .update(fallbackPayload)
+            .update(workingPayload)
             .eq('id', id);
-          updateErr = retry.error;
+          updateErr = res.error;
+          if (!updateErr || !stripMissingChallanCol(updateErr, workingPayload)) break;
         }
 
         if (updateErr) throw new Error(updateErr.message || 'Failed to update delivery challan.');
@@ -425,25 +507,18 @@ export default function CreateDeliveryChallanPage() {
           .eq('challan_id', id);
       } else {
         // INSERT MODE
-        let { data: newChallan, error: insertErr } = await supabase
-          .from('delivery_challans')
-          .insert(challanPayload)
-          .select()
-          .single();
-
-        if (insertErr && insertErr.code === '42703') {
-          // Columns total_manual / total_text / total_amount_text not in Postgres table yet
-          const fallbackPayload = { ...challanPayload };
-          delete fallbackPayload.total_manual;
-          delete fallbackPayload.total_text;
-          delete fallbackPayload.total_amount_text;
-          const retry = await supabase
+        let workingPayload = { ...challanPayload };
+        let newChallan = null;
+        let insertErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const res = await supabase
             .from('delivery_challans')
-            .insert(fallbackPayload)
+            .insert(workingPayload)
             .select()
             .single();
-          insertErr = retry.error;
-          newChallan = retry.data;
+          newChallan = res.data;
+          insertErr = res.error;
+          if (!insertErr || !stripMissingChallanCol(insertErr, workingPayload)) break;
         }
 
         if (insertErr) throw new Error(insertErr.message || 'Failed to create delivery challan.');
@@ -552,6 +627,14 @@ export default function CreateDeliveryChallanPage() {
             </button>
           </div>
         </div>
+
+        {/* Duplicate Banner */}
+        {duplicateSourceNo && (
+          <div className="bg-purple-50 border border-purple-200 p-3.5 rounded-xl shadow-xs flex items-center gap-2.5 text-xs text-purple-900 font-semibold">
+            <Copy className="w-4 h-4 text-purple-600 shrink-0" />
+            <span>Duplicated from Delivery Challan <strong>{duplicateSourceNo}</strong>. Review and save.</span>
+          </div>
+        )}
 
         {/* Validation or Error Messages */}
         <AnimatePresence>
@@ -1042,22 +1125,32 @@ export default function CreateDeliveryChallanPage() {
 
                 <div className="h-4 w-px bg-slate-300 hidden sm:block"></div>
 
-                {/* Total Amount (manual) */}
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
-                    Total Amount (manual):
-                  </span>
-                  <div className="flex items-center">
-                    <span className="px-2 py-1 bg-slate-100 border border-r-0 border-slate-300 rounded-l-lg text-xs font-bold text-slate-600 select-none">
-                      ₹
+                {/* Manual Total Amount Label + Value */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                      Label:
+                    </span>
+                    <input
+                      type="text"
+                      value={totalAmountLabel}
+                      onChange={(e) => setTotalAmountLabel(e.target.value)}
+                      placeholder="APPROXIMATE VALUE"
+                      className="px-2.5 py-1 text-xs font-bold uppercase bg-white border border-slate-300 rounded-lg text-[#36454F] focus:ring-2 focus:ring-[#F2A104]/30 focus:border-[#F2A104] focus:outline-none w-40 shadow-2xs"
+                      title="Label shown above the total amount value"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                      Total Amount:
                     </span>
                     <input
                       type="text"
                       value={totalAmountText}
                       onChange={(e) => setTotalAmountText(e.target.value)}
-                      placeholder="e.g. 45,000 or 45000 + packing"
-                      className="px-2.5 py-1 text-xs font-mono font-bold bg-white border border-slate-300 rounded-r-lg text-[#36454F] focus:ring-2 focus:ring-[#F2A104]/30 focus:border-[#F2A104] focus:outline-none w-44 sm:w-52 shadow-2xs"
-                      title="Type custom total amount (optional)"
+                      placeholder="e.g. RS 80000+18%GST"
+                      className="px-2.5 py-1 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg text-[#36454F] focus:ring-2 focus:ring-[#F2A104]/30 focus:border-[#F2A104] focus:outline-none w-44 sm:w-52 shadow-2xs"
+                      title="Type manual total amount value (optional)"
                     />
                   </div>
                 </div>

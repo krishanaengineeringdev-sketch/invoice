@@ -426,17 +426,34 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
               </tr>
 
               {/* Optional Total Amount Row (Manual) */}
-              {Boolean(data.total_amount_text && String(data.total_amount_text).trim()) && (
-                <tr className="total-row challan-total-row challan-total-amount-row">
-                  <td></td>
-                  <td style={{ fontWeight: 700 }}>Total Amount</td>
-                  <td></td>
-                  <td colSpan={2} className="manual-total-amount-cell" style={{ textAlign: 'right', paddingRight: '12px', fontWeight: 700 }}>
-                    {String(data.total_amount_text).trim()}
-                  </td>
-                  <td></td>
-                </tr>
-              )}
+              {(() => {
+                const rawAmountVal = data.total_amount_text ? String(data.total_amount_text).trim() : '';
+                if (!rawAmountVal) return null;
+                const startsWithApprox = /^approx/i.test(rawAmountVal);
+                const amountLabel = (String(data.total_amount_label || 'APPROXIMATE VALUE').trim() || 'APPROXIMATE VALUE').toUpperCase();
+
+                return (
+                  <tr className="total-row challan-total-row challan-total-amount-row">
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td
+                      colSpan={3}
+                      className="manual-total-amount-cell"
+                      style={{ textAlign: 'right', paddingRight: '10px', fontWeight: 700, lineHeight: 1.35 }}
+                    >
+                      {startsWithApprox ? (
+                        <div>{rawAmountVal}</div>
+                      ) : (
+                        <>
+                          <div style={{ textTransform: 'uppercase', fontWeight: 700 }}>{amountLabel}</div>
+                          <div style={{ fontWeight: 700 }}>{rawAmountVal}</div>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })()}
             </tbody>
           </table>
         ) : (
