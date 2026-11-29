@@ -17,7 +17,9 @@ import {
   CheckCircle2,
   ListOrdered,
   MessageCircle,
-  Mail
+  Mail,
+  Copy,
+  X
 } from 'lucide-react';
 import { shareViaWhatsApp, shareViaEmail } from '../utils/shareUtils';
 import ShareEmailModal from './ShareEmailModal';
@@ -36,6 +38,15 @@ export default function InvoicePreviewPage() {
   const [shareEmailData, setShareEmailData] = useState(null);
   const [error, setError] = useState(null);
   const [isFullSize, setIsFullSize] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState(null);
+  const [duplicateToastError, setDuplicateToastError] = useState(null);
+  const [copyType, setCopyType] = useState('ORIGINAL FOR RECIPIENT');
+
+  const duplicatedFrom = invoice?.duplicated_from || (
+    invoice?.supplier_ref && invoice.supplier_ref.toLowerCase().includes('duplicate')
+      ? invoice.supplier_ref.replace(/^duplicated from\s*(invoice\s*)?/i, '')
+      : null
+  );
 
   useEffect(() => {
     const fetchInvoiceDetails = async () => {
@@ -104,6 +115,38 @@ export default function InvoicePreviewPage() {
       buyerName: invoice.clients?.name || invoice.client_name || '',
       buyerEmail: invoice.clients?.email || ''
     });
+  };
+
+  const handleDuplicate = async () => {
+    if (!invoice || !invoice.id) return;
+    setDuplicatingId(invoice.id);
+    setDuplicateToastError(null);
+
+    try {
+      let fullInvoice = invoice;
+      if (!invoice.invoice_items || invoice.invoice_items.length === 0) {
+        const { data, error: fetchErr } = await supabase
+          .from('invoices')
+          .select('*, clients(*), invoice_items(*)')
+          .eq('id', invoice.id)
+          .single();
+
+        if (fetchErr || !data) {
+          throw new Error(fetchErr?.message || 'Failed to fetch invoice items for duplication.');
+        }
+        fullInvoice = data;
+      }
+
+      navigate(`/invoice/new?duplicateFrom=${invoice.id}`, {
+        state: { duplicateData: fullInvoice }
+      });
+    } catch (err) {
+      console.error('Error duplicating invoice:', err);
+      setDuplicateToastError('Failed to duplicate invoice. Please check your network connection.');
+      setTimeout(() => setDuplicateToastError(null), 5000);
+    } finally {
+      setDuplicatingId(null);
+    }
   };
 
   // Helper date formatter
@@ -197,7 +240,15 @@ export default function InvoicePreviewPage() {
 
           {/* Center Title */}
           <div className="text-center hidden md:block">
-            <span className="text-xs text-[#5C7A99] uppercase tracking-wider font-bold block">Viewing GST Invoice</span>
+            <div className="flex items-center justify-center gap-2">
+              <span className="text-xs text-[#5C7A99] uppercase tracking-wider font-bold">Viewing GST Invoice</span>
+              {duplicatedFrom && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/40">
+                  <Copy className="w-3 h-3 text-purple-300" />
+                  Duplicated from {duplicatedFrom}
+                </span>
+              )}
+            </div>
             <span className="text-sm font-bold font-mono text-white">{invoice.invoice_no}</span>
           </div>
 
@@ -206,6 +257,11 @@ export default function InvoicePreviewPage() {
             <span className="text-xs font-bold font-mono text-[#F2A104] bg-white/10 px-2.5 py-1 rounded-lg">
               {invoice.invoice_no}
             </span>
+            {duplicatedFrom && (
+              <span className="block text-[10px] font-bold text-purple-300 mt-0.5">
+                Dup of {duplicatedFrom}
+              </span>
+            )}
           </div>
 
           {/* Desktop Right Action Buttons */}
@@ -216,6 +272,19 @@ export default function InvoicePreviewPage() {
             >
               <Pencil className="w-3.5 h-3.5" />
               <span>Edit Invoice</span>
+            </button>
+            <button
+              onClick={handleDuplicate}
+              disabled={duplicatingId === invoice.id}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs disabled:opacity-50"
+              title="Duplicate"
+            >
+              {duplicatingId === invoice.id ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+              <span>Duplicate</span>
             </button>
             <button
               onClick={handlePrint}
@@ -245,7 +314,47 @@ export default function InvoicePreviewPage() {
         </div>
       </header>
 
-      {/* Mobile Action Buttons 2x2 Grid (Visible only on < md screens) */}
+      {/* Duplicate Error Toast Banner */}
+      {duplicateToastError && (
+        <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
+          <div className="bg-rose-500 text-white px-5 py-3 rounded-xl shadow-md flex items-center justify-between animate-fade-in text-xs font-bold">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{duplicateToastError}</span>
+            </div>
+            <button
+              onClick={() => setDuplicateToastError(null)}
+              className="p-1 hover:bg-white/20 rounded-lg transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Duplicated Source Info Banner */}
+      {duplicatedFrom && (
+        <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
+          <div className="bg-purple-50 border border-purple-200 p-3.5 rounded-xl shadow-xs flex items-center justify-between text-xs text-purple-900 font-semibold animate-fade-in">
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 bg-purple-100 rounded-lg text-purple-700">
+                <Copy className="w-4 h-4" />
+              </div>
+              <div>
+                <span>This invoice was duplicated from <strong>{duplicatedFrom}</strong>.</span>
+                <span className="block text-[11px] text-purple-600 font-normal">
+                  Items, buyer details, and rates were copied from the source invoice.
+                </span>
+              </div>
+            </div>
+            <span className="text-[11px] text-purple-700 bg-purple-100/90 border border-purple-200 px-2.5 py-1 rounded-lg font-bold shrink-0 hidden sm:inline-block">
+              Duplicate Record
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Action Buttons Grid (Visible only on < md screens) */}
       <div className="md:hidden max-w-6xl w-full mx-auto px-3 pt-3 print:hidden">
         <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-2xl shadow-xs border border-slate-200/80">
           <button
@@ -256,8 +365,21 @@ export default function InvoicePreviewPage() {
             <span>Edit Invoice</span>
           </button>
           <button
+            onClick={handleDuplicate}
+            disabled={duplicatingId === invoice.id}
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-50"
+            title="Duplicate"
+          >
+            {duplicatingId === invoice.id ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+            <span>Duplicate</span>
+          </button>
+          <button
             onClick={handlePrint}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs col-span-2 sm:col-span-1"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print / PDF</span>
@@ -281,25 +403,67 @@ export default function InvoicePreviewPage() {
         </div>
       </div>
 
-      {/* Mobile View Mode Hint & Toggle (Fit to Screen vs Actual Size) */}
-      <div className="md:hidden max-w-6xl w-full mx-auto px-4 pt-2.5 flex items-center justify-between text-[11px] text-[#5C7A99] print:hidden">
-        <span className="font-semibold">
-          {isFullSize ? 'Viewing: 100% Full Size (Scrollable)' : 'Viewing: Scaled to Screen'}
-        </span>
-        <button
-          type="button"
-          onClick={() => setIsFullSize(!isFullSize)}
-          className="font-bold text-[#36454F] hover:text-[#F2A104] bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs cursor-pointer min-h-[36px] flex items-center gap-1 active:scale-95 transition-all"
-        >
-          {isFullSize ? 'Fit to Screen' : '100% Full Size'}
-        </button>
+      {/* GST Copy Type & View Controls (Print: hidden) */}
+      <div className="max-w-6xl w-full mx-auto px-4 pt-3 flex flex-wrap items-center justify-between gap-2.5 print:hidden">
+        {/* Copy Type Selector */}
+        <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
+          <span className="text-xs font-bold text-slate-500 px-2 flex items-center gap-1">
+            <FileText className="w-3.5 h-3.5 text-[#5C7A99]" />
+            <span>Copy:</span>
+          </span>
+          {[
+            { id: 'ORIGINAL FOR RECIPIENT', label: 'Original', desc: 'Recipient' },
+            { id: 'DUPLICATE FOR TRANSPORTER', label: 'Duplicate', desc: 'Transporter' },
+            { id: 'TRIPLICATE FOR SUPPLIER', label: 'Triplicate', desc: 'Supplier' },
+          ].map((item) => {
+            const isSelected = copyType === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setCopyType(item.id)}
+                className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  isSelected
+                    ? item.label === 'Duplicate'
+                      ? 'bg-purple-700 text-white shadow-xs'
+                      : 'bg-[#36454F] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+                title={`Mark invoice document as ${item.id}`}
+              >
+                {item.label === 'Duplicate' && <Copy className="w-3 h-3" />}
+                <span>{item.label}</span>
+                <span className={`text-[10px] font-normal ${isSelected ? 'text-white/80' : 'text-slate-400'} hidden sm:inline`}>
+                  ({item.desc})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* View Zoom Mode Controls */}
+        <div className="flex items-center gap-2">
+          {copyType === 'DUPLICATE FOR TRANSPORTER' && (
+            <span className="text-xs font-bold text-purple-700 bg-purple-100/90 border border-purple-200 px-2.5 py-1 rounded-lg flex items-center gap-1 animate-fade-in">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>DUPLICATE FOR TRANSPORTER</span>
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsFullSize(!isFullSize)}
+            className="font-bold text-[#36454F] hover:text-[#F2A104] bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs cursor-pointer min-h-[36px] flex items-center gap-1.5 active:scale-95 transition-all text-xs"
+          >
+            {isFullSize ? 'Fit to Screen' : '100% Full Size'}
+          </button>
+        </div>
       </div>
 
       {/* Main Printable Tax Invoice Document Container */}
       <main className="flex-1 w-full mx-auto p-2 sm:p-6 lg:p-8 print:p-0">
         <div className="w-full overflow-x-auto md:overflow-visible flex justify-center">
           <div className={`invoice-scale-wrapper ${isFullSize ? 'full-size' : ''}`}>
-            <InvoiceTemplate data={invoice} type="invoice" />
+            <InvoiceTemplate data={invoice} type="invoice" copyType={copyType} />
           </div>
         </div>
       </main>

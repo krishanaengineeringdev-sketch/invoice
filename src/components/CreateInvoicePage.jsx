@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { 
   Building2, 
@@ -18,7 +18,9 @@ import {
   Truck,
   UserCheck,
   AlertCircle,
-  Loader2
+  Loader2,
+  Copy,
+  X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -45,12 +47,19 @@ import Navbar from './Navbar';
 
 export default function CreateInvoicePage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams(); // ID present when editing or viewing an existing invoice
   const [searchParams] = useSearchParams();
   const challanId = searchParams.get('challanId');
+  const duplicateFromId = searchParams.get('duplicateFrom');
 
   // Source Challan tracking for Conversion flow
   const [sourceChallan, setSourceChallan] = useState(null);
+
+  // Source Invoice tracking for Duplication flow
+  const [duplicateSourceNo, setDuplicateSourceNo] = useState(null);
+  const [isLoadingDuplicate, setIsLoadingDuplicate] = useState(false);
+  const [duplicateError, setDuplicateError] = useState(null);
 
   // Header Details State
   const [invoiceNo, setInvoiceNo] = useState('');
@@ -127,6 +136,70 @@ export default function CreateInvoicePage() {
   const [isSaved, setIsSaved] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [validationError, setValidationError] = useState('');
+
+  // Helper to prefill form with duplicated invoice data
+  const applyDuplicateData = (sourceData) => {
+    if (!sourceData) return;
+
+    // 1. Copy buyer details (name, address, GSTIN, email)
+    const cName = sourceData.clients?.name || sourceData.client_name || '';
+    if (cName) setBuyerName(cName);
+    if (sourceData.clients?.address) setBuyerAddress(sourceData.clients.address);
+    if (sourceData.clients?.gstin) setBuyerGstin(sourceData.clients.gstin);
+    if (sourceData.clients?.email) setBuyerEmail(sourceData.clients.email);
+
+    // 2. Copy payment mode, dispatch through, destination
+    if (sourceData.payment_mode) setPaymentTerms(sourceData.payment_mode);
+    if (sourceData.dispatch_through) setDispatchThrough(sourceData.dispatch_through);
+    if (sourceData.destination) setDestination(sourceData.destination);
+
+    // 3. Reset dates to today
+    const today = new Date().toISOString().split('T')[0];
+    setInvoiceDate(today);
+    setDeliveryNoteDate(today);
+
+    // 4. Clear Buyer's Order No., Dispatch Document No., Other Reference
+    // Prefill Supplier's Ref with the duplicate source reference so it persists in the database & invoice preview
+    setBuyerOrderNo('');
+    setBuyerOrderDate('');
+    setDispatchDocNo('');
+    setSupplierRef(sourceData.invoice_no ? `Duplicated from Invoice ${sourceData.invoice_no}` : '');
+    setOtherRef('');
+
+    // 5. Copy all line items: description, HSN/SAC, quantity, rate, per, discount %
+    if (sourceData.invoice_items && sourceData.invoice_items.length > 0) {
+      setItems(sourceData.invoice_items.map((it, idx) => {
+        const qty = it.quantity !== undefined && it.quantity !== null ? it.quantity : 1;
+        const rate = it.rate !== undefined && it.rate !== null ? it.rate : 0;
+        const disc = it.discount !== undefined && it.discount !== null ? it.discount : 0;
+        const qtyNum = parseFloat(qty);
+        const rateNum = parseFloat(rate);
+        const discNum = parseFloat(disc);
+        const safeQty = !isNaN(qtyNum) && qtyNum >= 0 ? qtyNum : 0;
+        const safeRate = !isNaN(rateNum) && rateNum >= 0 ? rateNum : 0;
+        const safeDisc = !isNaN(discNum) ? Math.max(0, Math.min(100, discNum)) : 0;
+        const calcAmt = safeQty * safeRate * (1 - safeDisc / 100);
+
+        return {
+          id: idx + 1,
+          mode: 'manual',
+          selectedMaterialId: '',
+          description: it.description || '',
+          hsn: it.hsn_sac || it.hsn || '73090090',
+          quantity: qty,
+          rate: rate,
+          per: it.per || 'Nos',
+          discount: disc,
+          amount: calcAmt
+        };
+      }));
+    }
+
+    // 6. Record source invoice number for the banner
+    if (sourceData.invoice_no) {
+      setDuplicateSourceNo(sourceData.invoice_no);
+    }
+  };
 
   // Effect to load existing invoice (EDIT mode) OR prefill from Delivery Challan OR auto-generate invoice_no (NEW mode)
   useEffect(() => {
@@ -263,11 +336,38 @@ export default function CreateInvoicePage() {
             console.error('Error pre-filling invoice from delivery challan:', err);
           }
         }
+
+        // PREFILL FROM DUPLICATE INVOICE (Duplication Flow)
+        const duplicateStateData = location.state?.duplicateData;
+        if (duplicateStateData) {
+          applyDuplicateData(duplicateStateData);
+        } else if (duplicateFromId) {
+          setIsLoadingDuplicate(true);
+          try {
+            const { data: sourceData, error: srcErr } = await supabase
+              .from('invoices')
+              .select('*, clients(*), invoice_items(*)')
+              .eq('id', duplicateFromId)
+              .single();
+
+            if (srcErr || !sourceData) {
+              console.error('Error fetching source invoice for duplication:', srcErr);
+              setDuplicateError(srcErr?.message || 'Source invoice could not be found for duplication.');
+            } else {
+              applyDuplicateData(sourceData);
+            }
+          } catch (err) {
+            console.error('Exception fetching source invoice for duplication:', err);
+            setDuplicateError('Failed to fetch source invoice. Please check your network connection.');
+          } finally {
+            setIsLoadingDuplicate(false);
+          }
+        }
       }
     };
 
     initializeForm();
-  }, [id, challanId]);
+  }, [id, challanId, duplicateFromId, location.state]);
 
   // Row Amount & Invoice Totals Calculations
   const computeRowAmount = (qtyVal, rateVal, discVal) => {
@@ -635,6 +735,52 @@ export default function CreateInvoicePage() {
     saveInvoiceToSupabase(true);
   };
 
+  if (isLoadingDuplicate) {
+    return (
+      <div className="min-h-screen bg-[#F4F5F6] flex flex-col items-center justify-center p-6 text-[#36454F]">
+        <div className="flex items-center gap-3 mb-3">
+          <img src="/logo.png" alt="Krishna Engineering" className="w-10 h-10 object-contain rounded-xl shadow-md bg-white p-0.5" />
+          <span className="font-bold text-lg text-[#36454F]">Krishna Engineering</span>
+        </div>
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#5C7A99]">
+          <Loader2 className="w-5 h-5 animate-spin text-[#F2A104]" />
+          <span>Loading invoice to duplicate...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (duplicateError) {
+    return (
+      <div className="min-h-screen bg-[#F4F5F6] flex flex-col font-sans">
+        <Navbar activeTab="create" />
+        <main className="flex-1 max-w-lg w-full mx-auto px-4 py-16 flex flex-col items-center justify-center text-center">
+          <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-200/80 w-full space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-[#36454F]">Failed to Duplicate Invoice</h3>
+            <p className="text-xs text-[#5C7A99] leading-relaxed">{duplicateError}</p>
+            <div className="pt-2 flex justify-center gap-3">
+              <Link
+                to="/invoices"
+                className="px-4 py-2 rounded-xl bg-[#36454F] hover:bg-[#2c3840] text-white text-xs font-bold transition-colors"
+              >
+                Back to Invoices
+              </Link>
+              <Link
+                to="/invoice/new"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#5C7A99] text-xs font-bold transition-colors"
+              >
+                Create Blank Invoice
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 8 }}
@@ -648,6 +794,31 @@ export default function CreateInvoicePage() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        {/* Duplicate Invoice Notification Banner */}
+        {duplicateSourceNo && (
+          <div className="bg-purple-50 border border-purple-200 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-purple-900 font-semibold print:hidden animate-fade-in">
+            <div className="flex items-center gap-2.5">
+              <Copy className="w-5 h-5 text-purple-600 shrink-0" />
+              <div>
+                <span className="font-bold text-purple-950">
+                  Duplicated from Invoice {duplicateSourceNo}. Review and save.
+                </span>
+                <span className="block text-[11px] text-purple-700 font-normal mt-0.5">
+                  Buyer details, payment terms, dispatch settings, and line items have been copied. A new sequential invoice number and today's date have been assigned.
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDuplicateSourceNo(null)}
+              className="text-purple-700 hover:text-purple-900 font-bold ml-2 text-xs cursor-pointer p-1 rounded-lg hover:bg-purple-100 transition-colors"
+              title="Dismiss notification"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Challan Conversion Banner */}
         {sourceChallan && (

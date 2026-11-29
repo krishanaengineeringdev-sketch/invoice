@@ -27,7 +27,9 @@ import {
   AlertTriangle,
   FileSpreadsheet,
   ClipboardList,
-  Truck
+  Truck,
+  Copy,
+  X
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -42,6 +44,8 @@ export default function DashboardPage() {
   const [fetchError, setFetchError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('All');
+  const [duplicatingId, setDuplicatingId] = useState(null);
+  const [duplicateToastError, setDuplicateToastError] = useState(null);
 
   // Delete State
   const [invoiceToDelete, setInvoiceToDelete] = useState(null);
@@ -156,6 +160,35 @@ export default function DashboardPage() {
       console.error('Delete invoice exception:', err);
       setIsDeleting(false);
       setDeleteError(err.message || 'Error deleting invoice. Record kept in list.');
+    }
+  };
+
+  // Duplicate Invoice Handler
+  const handleDuplicate = async (inv) => {
+    if (!inv || !inv.id) return;
+    setDuplicatingId(inv.id);
+    setDuplicateToastError(null);
+
+    try {
+      const { data: fullInvoice, error: fetchErr } = await supabase
+        .from('invoices')
+        .select('*, clients(*), invoice_items(*)')
+        .eq('id', inv.id)
+        .single();
+
+      if (fetchErr || !fullInvoice) {
+        throw new Error(fetchErr?.message || 'Failed to fetch invoice details.');
+      }
+
+      navigate(`/invoice/new?duplicateFrom=${inv.id}`, {
+        state: { duplicateData: fullInvoice }
+      });
+    } catch (err) {
+      console.error('Error duplicating invoice:', err);
+      setDuplicateToastError('Failed to duplicate invoice. Please check your network connection.');
+      setTimeout(() => setDuplicateToastError(null), 5000);
+    } finally {
+      setDuplicatingId(null);
     }
   };
 
@@ -457,6 +490,22 @@ export default function DashboardPage() {
         {/* Recent Invoices Card Section */}
         <section className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-6 space-y-6">
           
+          {/* Duplicate Error Toast Banner */}
+          {duplicateToastError && (
+            <div className="bg-rose-500 text-white px-5 py-3 rounded-xl shadow-md flex items-center justify-between animate-fade-in text-xs font-bold">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{duplicateToastError}</span>
+              </div>
+              <button
+                onClick={() => setDuplicateToastError(null)}
+                className="p-1 hover:bg-white/20 rounded-lg transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           {/* Section Header: Title & Create New Invoice Button */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
@@ -614,6 +663,18 @@ export default function DashboardPage() {
                               <Eye className="w-4 h-4" />
                             </button>
                             <button
+                              onClick={() => handleDuplicate(inv)}
+                              disabled={duplicatingId === inv.id}
+                              className="p-2 text-[#5C7A99] hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                              title="Duplicate"
+                            >
+                              {duplicatingId === inv.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                              ) : (
+                                <Copy className="w-4 h-4" />
+                              )}
+                            </button>
+                            <button
                               onClick={() => navigate(`/invoice/${inv.id}`)}
                               className="p-2 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                               title="Download PDF / Print"
@@ -722,6 +783,19 @@ export default function DashboardPage() {
                       >
                         <Eye className="w-4 h-4 text-[#5C7A99]" />
                         <span>View</span>
+                      </button>
+                      <button
+                        onClick={() => handleDuplicate(inv)}
+                        disabled={duplicatingId === inv.id}
+                        className="flex-1 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer disabled:opacity-50"
+                        title="Duplicate"
+                      >
+                        {duplicatingId === inv.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                        <span>Duplicate</span>
                       </button>
                       <button
                         onClick={() => navigate(`/invoice/${inv.id}`)}

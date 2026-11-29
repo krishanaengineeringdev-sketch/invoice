@@ -27,7 +27,7 @@ export function formatDateDMY(dateStr) {
   }
 }
 
-export default function InvoiceTemplate({ data = {}, type = 'invoice' }) {
+export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType = '' }) {
   const isQuotation = type === 'quotation';
   const isChallan = type === 'challan';
 
@@ -175,7 +175,9 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice' }) {
         <span>{docTitle}</span>
         {!isChallan && (
           <span className="original-copy">
-            {isQuotation ? 'ORIGINAL' : 'ORIGINAL FOR RECIPIENT'}
+            {isQuotation 
+              ? 'ORIGINAL' 
+              : (copyType || data.copy_type || 'ORIGINAL FOR RECIPIENT')}
           </span>
         )}
       </div>
@@ -231,6 +233,18 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice' }) {
                 : (data.payment_mode || (isQuotation ? '30 Days Net' : 'Cheque'))}
             </div>
           </div>
+
+          {/* Supplier's Ref / Duplicate Source mention */}
+          {(data.supplier_ref || data.duplicated_from) && (
+            <div className="meta-row">
+              <div className="meta-label">Supplier's Ref</div>
+              <div className="meta-value">
+                {data.duplicated_from 
+                  ? `Duplicated from ${data.duplicated_from}`
+                  : data.supplier_ref}
+              </div>
+            </div>
+          )}
 
         </div>
 
