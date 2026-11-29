@@ -13,10 +13,13 @@ import {
   Mail,
   CheckCircle2,
   X,
-  Copy
+  Copy,
+  LayoutDashboard,
+  FileText
 } from 'lucide-react';
 import { shareDocumentPdf, formatChallanAmountSummary } from '../utils/shareUtils';
 import { useCachedPdf } from '../utils/useCachedPdf';
+import { PreviewTopBar, PreviewBottomBar } from './PreviewToolbar';
 import ShareEmailModal from './ShareEmailModal';
 import { motion } from 'framer-motion';
 import InvoiceTemplate from './InvoiceTemplate';
@@ -197,135 +200,91 @@ export default function DeliveryChallanPreviewPage() {
     );
   }
 
+  const challanActions = [
+    {
+      key: 'edit',
+      label: 'Edit',
+      title: 'Edit Challan',
+      icon: Pencil,
+      variant: 'slate',
+      onClick: () => navigate(`/challan/${id}/edit`)
+    },
+    {
+      key: 'duplicate',
+      label: 'Duplicate',
+      title: 'Duplicate Delivery Challan',
+      icon: Copy,
+      variant: 'purple',
+      onClick: () => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })
+    },
+    ...(challan.status !== 'converted'
+      ? [{
+          key: 'convert',
+          label: 'To Invoice',
+          title: 'Convert to Invoice',
+          icon: FileCheck,
+          variant: 'indigo',
+          onClick: handleConvertToInvoice
+        }]
+      : []),
+    {
+      key: 'print',
+      label: 'PDF / Print',
+      title: 'Download PDF / Print',
+      icon: Printer,
+      variant: 'amber',
+      keepTextOnMedium: true,
+      onClick: handlePrint
+    },
+    {
+      key: 'whatsapp',
+      label: isPreparingPdf ? 'Preparing PDF...' : 'WhatsApp',
+      mobileLabel: isPreparingPdf ? 'PDF...' : 'WhatsApp',
+      title: 'Share via WhatsApp (Choose WhatsApp / Gmail in the next screen)',
+      icon: MessageCircle,
+      variant: 'emerald',
+      loading: isPreparingPdf || isSharing,
+      disabled: isPreparingPdf || !pdfBlob || isSharing,
+      onClick: handleWhatsAppShare
+    },
+    {
+      key: 'email',
+      label: isPreparingPdf ? 'Preparing PDF...' : 'Email',
+      mobileLabel: isPreparingPdf ? 'PDF...' : 'Email',
+      title: 'Share via Email (Choose WhatsApp / Gmail in the next screen)',
+      icon: Mail,
+      variant: 'sky',
+      loading: isPreparingPdf || isSharing,
+      disabled: isPreparingPdf || !pdfBlob || isSharing,
+      onClick: handleEmailShare
+    }
+  ];
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="min-h-screen bg-[#F4F5F6] text-[#36454F] flex flex-col font-sans pb-16 print:pb-0 print:min-h-0 print:bg-white"
+      className="min-h-screen bg-[#F4F5F6] dark:bg-slate-950 text-[#36454F] dark:text-slate-100 flex flex-col font-sans pb-24 min-[900px]:pb-16 print:pb-0 print:min-h-0 print:bg-white"
     >
-      {/* Action Header Navbar (Hidden on Print) */}
-      <header className="bg-[#36454F] text-white shadow-md sticky top-0 z-30 print:hidden">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
-          {/* Left Navigation Links */}
-          <div className="flex items-center gap-3">
-            <Link
-              to="/challans"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 border border-white/10"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Challans</span>
-            </Link>
-            <Link
-              to="/dashboard"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 border border-white/10 hidden sm:inline-flex"
-            >
-              <span>Dashboard</span>
-            </Link>
-            <Link
-              to="/invoices"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 border border-white/10 hidden sm:inline-flex"
-            >
-              <span>Invoices</span>
-            </Link>
-          </div>
-
-          {/* Center Title */}
-          <div className="text-center hidden md:block">
-            <span className="text-xs text-[#5C7A99] uppercase tracking-wider font-bold block flex items-center justify-center gap-1.5">
-              <Truck className="w-3.5 h-3.5 text-[#F2A104]" />
-              <span>Delivery Challan</span>
-            </span>
-            <span className="text-sm font-bold font-mono text-white">{challan.challan_no}</span>
-          </div>
-
-          {/* Mobile Challan Number Badge */}
-          <div className="md:hidden text-right">
-            <span className="text-xs font-bold font-mono text-[#F2A104] bg-white/10 px-2.5 py-1 rounded-lg">
-              {challan.challan_no}
-            </span>
-          </div>
-
-          {/* Desktop Right Action Buttons */}
-          <div className="hidden md:flex items-center gap-2">
-            {/* Convert to Invoice */}
-            {challan.status !== 'converted' && (
-              <button
-                onClick={handleConvertToInvoice}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-                title="Convert to GST Tax Invoice"
-              >
-                <FileCheck className="w-3.5 h-3.5" />
-                <span>Convert to Invoice</span>
-              </button>
-            )}
-
-            {/* Edit Challan */}
-            <button
-              onClick={() => navigate(`/challan/${id}/edit`)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5C7A99] hover:bg-[#4a6480] text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-              <span>Edit</span>
-            </button>
-
-            {/* Duplicate Challan */}
-            <button
-              onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-              title="Duplicate Delivery Challan"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span>Duplicate</span>
-            </button>
-
-            {/* Print / Download */}
-            <button
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Download PDF / Print</span>
-            </button>
-
-            {/* WhatsApp */}
-            <button
-              onClick={handleWhatsAppShare}
-              disabled={isPreparingPdf || !pdfBlob || isSharing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
-              title="Share PDF via WhatsApp (Choose WhatsApp / Gmail in the next screen)"
-            >
-              {isPreparingPdf || isSharing ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <MessageCircle className="w-3.5 h-3.5" />
-              )}
-              <span>{isPreparingPdf ? 'Preparing PDF...' : 'Share via WhatsApp'}</span>
-            </button>
-
-            {/* Email */}
-            <button
-              onClick={handleEmailShare}
-              disabled={isPreparingPdf || !pdfBlob || isSharing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
-              title="Share PDF via Email (Choose WhatsApp / Gmail in the next screen)"
-            >
-              {isPreparingPdf || isSharing ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Mail className="w-3.5 h-3.5" />
-              )}
-              <span>{isPreparingPdf ? 'Preparing PDF...' : 'Share via Email'}</span>
-            </button>
-          </div>
-
-        </div>
-      </header>
+      {/* Unified Action Header Navbar (Hidden on Print) */}
+      <PreviewTopBar
+        navLinks={[
+          { label: 'Challans', title: 'Delivery Challans', to: '/challans', icon: ArrowLeft },
+          { label: 'Dashboard', title: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
+          { label: 'Invoices', title: 'Invoice History', to: '/invoices', icon: FileText }
+        ]}
+        backTo="/challans"
+        backTitle="Back to Delivery Challans"
+        docLabel="DELIVERY CHALLAN"
+        docNumber={challan.challan_no}
+        docIcon={Truck}
+        actions={challanActions}
+      />
 
       {/* Share Toast & Error Banners */}
       {shareToast && (
-        <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
+        <div className="max-w-[1440px] w-full mx-auto px-3 min-[900px]:px-6 pt-3 print:hidden">
           <div className="bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-md flex items-center justify-between text-xs font-bold">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -338,7 +297,7 @@ export default function DeliveryChallanPreviewPage() {
         </div>
       )}
       {shareError && (
-        <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
+        <div className="max-w-[1440px] w-full mx-auto px-3 min-[900px]:px-6 pt-3 print:hidden">
           <div className="bg-rose-500 text-white px-5 py-3 rounded-xl shadow-md flex items-center justify-between text-xs font-bold">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -351,81 +310,15 @@ export default function DeliveryChallanPreviewPage() {
         </div>
       )}
 
-      {/* Mobile Action Buttons 2x2 Grid (Visible only on < md screens) */}
-      <div className="md:hidden max-w-6xl w-full mx-auto px-3 pt-3 space-y-2 print:hidden">
-        {challan.status !== 'converted' && (
-          <button
-            onClick={handleConvertToInvoice}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-          >
-            <FileCheck className="w-4 h-4" />
-            <span>Convert to Official GST Invoice</span>
-          </button>
-        )}
-        <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-2xl shadow-xs border border-slate-200/80">
-          <button
-            onClick={() => navigate(`/challan/${id}/edit`)}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#5C7A99] hover:bg-[#4a6480] text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-          >
-            <Pencil className="w-3.5 h-3.5" />
-            <span>Edit Challan</span>
-          </button>
-          <button
-            onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-            title="Duplicate Delivery Challan"
-          >
-            <Copy className="w-3.5 h-3.5" />
-            <span>Duplicate</span>
-          </button>
-          <button
-            onClick={handlePrint}
-            className="min-h-[44px] col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Print / PDF</span>
-          </button>
-          <button
-            onClick={handleWhatsAppShare}
-            disabled={isPreparingPdf || !pdfBlob || isSharing}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
-            title="Share PDF via WhatsApp"
-          >
-            {isPreparingPdf || isSharing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <MessageCircle className="w-3.5 h-3.5" />
-            )}
-            <span>{isPreparingPdf ? 'Preparing PDF...' : 'WhatsApp'}</span>
-          </button>
-          <button
-            onClick={handleEmailShare}
-            disabled={isPreparingPdf || !pdfBlob || isSharing}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
-            title="Share PDF via Email"
-          >
-            {isPreparingPdf || isSharing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Mail className="w-3.5 h-3.5" />
-            )}
-            <span>{isPreparingPdf ? 'Preparing PDF...' : 'Email'}</span>
-          </button>
-          <p className="col-span-2 text-center text-[11px] text-[#5C7A99] font-medium pt-0.5">
-            Choose WhatsApp / Gmail in the next screen
-          </p>
-        </div>
-      </div>
-
-      {/* Mobile View Mode Hint & Toggle (Fit to Screen vs Actual Size) */}
-      <div className="md:hidden max-w-6xl w-full mx-auto px-4 pt-2.5 flex items-center justify-between text-[11px] text-[#5C7A99] print:hidden">
-        <span className="font-semibold">
-          {isFullSize ? 'Viewing: 100% Full Size (Scrollable)' : 'Viewing: Scaled to Screen'}
+      {/* View Mode Hint & Full Size Toggle */}
+      <div className="max-w-[1440px] w-full mx-auto px-3 min-[900px]:px-6 pt-3 flex items-center justify-between gap-2 text-xs print:hidden">
+        <span className="text-[11px] text-[#5C7A99] dark:text-slate-400 font-medium">
+          Choose WhatsApp / Gmail in the next screen
         </span>
         <button
           type="button"
           onClick={() => setIsFullSize(!isFullSize)}
-          className="font-bold text-[#36454F] hover:text-[#F2A104] bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs cursor-pointer min-h-[36px] flex items-center gap-1 active:scale-95 transition-all"
+          className="font-bold text-[#36454F] dark:text-slate-100 hover:text-[#F2A104] bg-white dark:bg-slate-800 px-3.5 h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all text-xs whitespace-nowrap ml-auto"
         >
           {isFullSize ? 'Fit to Screen' : '100% Full Size'}
         </button>
@@ -439,6 +332,9 @@ export default function DeliveryChallanPreviewPage() {
           </div>
         </div>
       </main>
+
+      {/* Sticky Bottom Action Bar (<900px) */}
+      <PreviewBottomBar actions={challanActions} />
 
       {/* Email Share Modal */}
       <ShareEmailModal
