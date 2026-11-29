@@ -1,10 +1,34 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2 } from 'lucide-react';
+import ImportantNoticeModal from './ImportantNoticeModal';
+import { IMPORTANT_NOTICE_STORAGE_KEY } from '../data/helpGuideData';
 
 export default function ProtectedRoute() {
   const { session, isAuthLoading } = useAuth();
+  const [showFirstLoginNotice, setShowFirstLoginNotice] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    try {
+      const dismissed = window.localStorage.getItem(IMPORTANT_NOTICE_STORAGE_KEY);
+      if (dismissed !== 'true') {
+        setShowFirstLoginNotice(true);
+      }
+    } catch {
+      setShowFirstLoginNotice(true);
+    }
+  }, [session]);
+
+  const handleDismissNotice = () => {
+    try {
+      window.localStorage.setItem(IMPORTANT_NOTICE_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+    setShowFirstLoginNotice(false);
+  };
 
   if (isAuthLoading) {
     return (
@@ -27,5 +51,14 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <ImportantNoticeModal
+        isOpen={showFirstLoginNotice}
+        onDismiss={handleDismissNotice}
+        showHelpLink={true}
+      />
+    </>
+  );
 }

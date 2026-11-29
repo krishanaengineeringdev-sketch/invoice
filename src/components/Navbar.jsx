@@ -17,7 +17,9 @@ import {
   Sun,
   Moon,
   Monitor,
-  Check
+  Check,
+  HelpCircle,
+  ChevronDown
 } from 'lucide-react';
 
 const THEME_OPTIONS = [
@@ -32,17 +34,25 @@ export default function Navbar({ activeTab, customActions }) {
   const { themeChoice, resolvedTheme, setThemeChoice } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const themeMenuRef = useRef(null);
+  const userMenuRef = useRef(null);
 
   useEffect(() => {
-    if (!isThemeMenuOpen) return undefined;
+    if (!isThemeMenuOpen && !isUserMenuOpen) return undefined;
     const handleOutside = (e) => {
       if (themeMenuRef.current && !themeMenuRef.current.contains(e.target)) {
         setIsThemeMenuOpen(false);
       }
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setIsUserMenuOpen(false);
+      }
     };
     const handleEsc = (e) => {
-      if (e.key === 'Escape') setIsThemeMenuOpen(false);
+      if (e.key === 'Escape') {
+        setIsThemeMenuOpen(false);
+        setIsUserMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEsc);
@@ -50,7 +60,7 @@ export default function Navbar({ activeTab, customActions }) {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [isThemeMenuOpen]);
+  }, [isThemeMenuOpen, isUserMenuOpen]);
 
   const handleLogout = async () => {
     try {
@@ -195,17 +205,69 @@ export default function Navbar({ activeTab, customActions }) {
               )}
             </div>
 
-            {/* User Email Pill (40px tall; icon-only <1280px with tooltip, full email >=1280px) */}
-            <div
-              title={displayName}
-              className="hidden sm:flex items-center justify-center gap-2 h-[40px] px-1.5 xl:px-3 rounded-full bg-white/10 text-[var(--navbar-text)] text-xs font-medium border border-white/15 shrink-0"
-            >
-              <div className="w-7 h-7 rounded-full bg-[var(--primary)] text-[#111827] flex items-center justify-center font-bold shrink-0">
-                <User className="w-[18px] h-[18px]" strokeWidth={2} />
-              </div>
-              <span className="hidden xl:inline font-semibold whitespace-nowrap max-w-[180px] truncate">
-                {displayName}
-              </span>
+            {/* User Menu Dropdown (40px tall; icon-only <1280px with tooltip, full email >=1280px) */}
+            <div ref={userMenuRef} className="relative hidden sm:block shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsUserMenuOpen((prev) => !prev)}
+                title={`${displayName} — Account & Help`}
+                aria-label="User menu"
+                aria-haspopup="menu"
+                aria-expanded={isUserMenuOpen}
+                className="flex items-center justify-center gap-2 h-[40px] px-1.5 xl:px-3 rounded-full bg-white/10 hover:bg-white/20 text-[var(--navbar-text)] text-xs font-medium border border-white/15 transition-colors cursor-pointer shrink-0"
+              >
+                <div className="w-7 h-7 rounded-full bg-[var(--primary)] text-[#111827] flex items-center justify-center font-bold shrink-0">
+                  <User className="w-[18px] h-[18px]" strokeWidth={2} />
+                </div>
+                <span className="hidden xl:inline font-semibold whitespace-nowrap max-w-[170px] truncate">
+                  {displayName}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-gray-300 shrink-0 hidden sm:inline" strokeWidth={2} />
+              </button>
+
+              {isUserMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="User menu"
+                  className="absolute right-0 mt-2 w-56 rounded-xl bg-[var(--card-bg)] text-[var(--text)] border border-[var(--border)] shadow-xl p-1.5 z-50"
+                >
+                  <div className="px-3 py-2 border-b border-[var(--border)] mb-1">
+                    <span className="block text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)]">
+                      Signed In As
+                    </span>
+                    <span className="block text-xs font-bold text-[var(--text)] truncate mt-0.5">
+                      {displayName}
+                    </span>
+                  </div>
+
+                  <Link
+                    to="/help"
+                    role="menuitem"
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                      activeTab === 'help'
+                        ? 'bg-[var(--primary)]/15 text-[var(--text)] font-bold'
+                        : 'text-[var(--text)] hover:bg-[var(--hover)]'
+                    }`}
+                  >
+                    <HelpCircle className="w-4 h-4 text-[var(--primary)] shrink-0" strokeWidth={2} />
+                    <span>Help &amp; Guide</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/45 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" strokeWidth={2} />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Logout Button (40px tall; icon + text >=1100px, icon-only <1100px) */}
@@ -318,6 +380,19 @@ export default function Navbar({ activeTab, customActions }) {
                 <span className="font-bold text-white truncate block">{displayName}</span>
               </div>
             </div>
+
+            <Link
+              to="/help"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] text-xs font-bold transition-colors min-h-[44px] border ${
+                activeTab === 'help'
+                  ? 'bg-[var(--primary)] text-[#111827] border-transparent'
+                  : 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+              }`}
+            >
+              <HelpCircle className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />
+              <span>Help &amp; Guide</span>
+            </Link>
 
             <button
               type="button"

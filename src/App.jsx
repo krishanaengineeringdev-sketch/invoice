@@ -15,6 +15,7 @@ import QuotationPreviewPage from './components/QuotationPreviewPage';
 import DeliveryChallanListPage from './components/DeliveryChallanListPage';
 import CreateDeliveryChallanPage from './components/CreateDeliveryChallanPage';
 import DeliveryChallanPreviewPage from './components/DeliveryChallanPreviewPage';
+import HelpGuidePage from './components/HelpGuidePage';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
@@ -47,6 +48,9 @@ export default function App() {
               <Route path="/challans/new" element={<CreateDeliveryChallanPage />} />
               <Route path="/challan/:id" element={<DeliveryChallanPreviewPage />} />
               <Route path="/challan/:id/edit" element={<CreateDeliveryChallanPage />} />
+
+              {/* Help & Guide Route */}
+              <Route path="/help" element={<HelpGuidePage />} />
             </Route>
 
             {/* Fallback route */}

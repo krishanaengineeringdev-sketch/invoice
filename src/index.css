@@ -195,6 +195,22 @@
     box-shadow: none !important;
     background: transparent !important;
   }
+
+  /* Allow multi-page A4 printing specifically on the Help & Guide page */
+  html:has(.help-guide-print-root),
+  body:has(.help-guide-print-root),
+  #root:has(.help-guide-print-root) {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .help-guide-print-root main {
+    padding: 10mm !important;
+  }
+
+  .help-guide-print-root footer {
+    display: flex !important;
+  }
 }
 
 /* PDF Compact Mode Helper */
