@@ -66,11 +66,11 @@ export default function InvoiceTemplate({ data = {}, type = 'invoice', copyType 
     };
   }, [data.company_email, data.company_profile?.email]);
 
-  // Buyer client resolution (supports both object or array relation)
+  // Buyer client resolution (prefer snapshot fields on the document, fallback to joined clients)
   const client = Array.isArray(data.clients) ? data.clients[0] : (data.clients || {});
-  const buyerName = client.name || data.client_name || '';
-  const buyerAddress = client.address || data.client_address || '';
-  const buyerGstin = client.gstin || data.client_gstin || '';
+  const buyerName = data.buyer_name || client.name || data.client_name || '';
+  const buyerAddress = data.buyer_address || client.address || data.client_address || '';
+  const buyerGstin = data.buyer_gstin || client.gstin || data.client_gstin || '';
 
   // Line items (supports invoice_items, quotation_items, or delivery_challan_items)
   const lineItems = data.delivery_challan_items || data.invoice_items || data.quotation_items || data.items || [];

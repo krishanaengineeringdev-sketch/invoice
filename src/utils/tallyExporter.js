@@ -31,8 +31,8 @@ export const exportInvoicesToTally = (invoicesData) => {
   invoicesData.forEach((inv) => {
     const invNo = inv.invoice_no || inv.id || '';
     const dateStr = formatTallyDate(inv.invoice_date || inv.created_at);
-    const partyName = inv.clients?.name || inv.client_name || inv.buyer_name || 'Cash Sales';
-    const partyGstin = inv.clients?.gstin || inv.client_gstin || 'URP';
+    const partyName = inv.buyer_name || inv.clients?.name || inv.client_name || 'Cash Sales';
+    const partyGstin = inv.buyer_gstin || inv.clients?.gstin || inv.client_gstin || 'URP';
     const totalAmt = parseFloat(inv.total_amount) || 0;
     const items = inv.invoice_items || [];
 

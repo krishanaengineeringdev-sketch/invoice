@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './Navbar';
+import BuyerPicker from './BuyerPicker';
+import { saveBuyerToClients } from '../utils/buyerUtils';
 import { syncChallanToDexie, getChallanFromDexie } from '../db/dexieDb';
 
 // Indian Financial Year calculation helper (April 1 to March 31)
@@ -52,7 +54,9 @@ export default function CreateDeliveryChallanPage() {
   const [buyerName, setBuyerName] = useState('');
   const [buyerAddress, setBuyerAddress] = useState('');
   const [buyerGstin, setBuyerGstin] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
+  const [saveAsNewBuyer, setSaveAsNewBuyer] = useState(true);
   const [buyerOrderNo, setBuyerOrderNo] = useState('');
   const [buyerOrderDate, setBuyerOrderDate] = useState('');
 
@@ -163,6 +167,7 @@ export default function CreateDeliveryChallanPage() {
               setBuyerName(challanData.clients.name || '');
               setBuyerAddress(challanData.clients.address || '');
               setBuyerGstin(challanData.clients.gstin || '');
+              setBuyerPhone(challanData.clients.phone || '');
               setBuyerEmail(challanData.clients.email || '');
             }
 
@@ -351,35 +356,26 @@ export default function CreateDeliveryChallanPage() {
     setIsSaving(true);
 
     try {
-      // 1. Upsert Client Record
-      let resolvedClientId = clientId;
-      const clientPayload = {
-        name: buyerName.trim(),
-        address: buyerAddress,
-        gstin: buyerGstin
-      };
-      if (buyerEmail.trim()) {
-        clientPayload.email = buyerEmail.trim();
-      }
-
-      let { data: clientData, error: clientErr } = await supabase
-        .from('clients')
-        .upsert(clientPayload, { onConflict: 'name' })
-        .select()
-        .single();
-
-      if (clientErr && clientErr.code === '42703') {
-        delete clientPayload.email;
-        const retryResult = await supabase
-          .from('clients')
-          .upsert(clientPayload, { onConflict: 'name' })
-          .select()
-          .single();
-        clientData = retryResult.data;
-      }
-
-      if (clientData?.id) {
-        resolvedClientId = clientData.id;
+      // 1. Resolve Client Record (use selected saved buyer, or save new buyer if checked)
+      let resolvedClientId = clientId || null;
+      if (!resolvedClientId && saveAsNewBuyer) {
+        try {
+          const clientData = await saveBuyerToClients(
+            {
+              name: buyerName.trim(),
+              address: buyerAddress.trim(),
+              gstin: buyerGstin.trim().toUpperCase(),
+              phone: buyerPhone.trim(),
+              email: buyerEmail.trim()
+            },
+            { mode: 'upsert' }
+          );
+          if (clientData?.id) {
+            resolvedClientId = clientData.id;
+          }
+        } catch (clientErr) {
+          console.warn('Could not auto-save buyer to clients:', clientErr.message);
+        }
       }
 
       // 2. Prepare Delivery Challan Payload
@@ -674,39 +670,28 @@ export default function CreateDeliveryChallanPage() {
                 <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
                   <UserCheck className="w-4 h-4 text-[#F2A104]" /> 2. Consignee / Buyer Details
                 </h3>
-
-                {clientsList.length > 0 && (
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <span className="text-[10px] text-[#5C7A99] font-bold uppercase">Quick Pick:</span>
-                    <select
-                      value={clientId}
-                      onChange={handleClientSelect}
-                      className="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-[#36454F] focus:outline-none"
-                    >
-                      <option value="">Select Existing Client...</option>
-                      {clientsList.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
               </div>
 
               <div className="space-y-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
-                    Consignee / Company Name <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Enter consignee or buyer name"
-                    value={buyerName}
-                    onChange={(e) => setBuyerName(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-bold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
-                  />
-                </div>
+                <BuyerPicker
+                  label="Consignee / Company Name"
+                  value={buyerName}
+                  onChange={(val) => {
+                    setBuyerName(val);
+                    setClientId('');
+                  }}
+                  onSelectBuyer={(buyer) => {
+                    setClientId(buyer.id || '');
+                    setBuyerName(buyer.name || '');
+                    setBuyerAddress(buyer.address || '');
+                    setBuyerGstin((buyer.gstin || '').toUpperCase());
+                    setBuyerPhone(buyer.phone || '');
+                    setBuyerEmail(buyer.email || '');
+                  }}
+                  saveAsNew={saveAsNewBuyer}
+                  onSaveAsNewChange={setSaveAsNewBuyer}
+                  placeholder="Search saved buyers or type consignee name..."
+                />
 
                 <div>
                   <label className="block font-semibold text-[#36454F] mb-1">
@@ -728,10 +713,39 @@ export default function CreateDeliveryChallanPage() {
                     </label>
                     <input
                       type="text"
+                      maxLength={15}
                       placeholder="e.g. 33AIRPA0104B1ZN"
                       value={buyerGstin}
-                      onChange={(e) => setBuyerGstin(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                      onChange={(e) => setBuyerGstin(e.target.value.toUpperCase())}
+                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none uppercase"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-[#36454F] mb-1">
+                      Buyer Phone
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="e.g. 98422 12345"
+                      value={buyerPhone}
+                      onChange={(e) => setBuyerPhone(e.target.value)}
+                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-[#36454F] mb-1">
+                      Buyer Email
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="buyer@company.com"
+                      value={buyerEmail}
+                      onChange={(e) => setBuyerEmail(e.target.value)}
+                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
                     />
                   </div>
 

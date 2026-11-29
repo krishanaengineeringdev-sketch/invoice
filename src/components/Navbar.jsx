@@ -12,7 +12,8 @@ import {
   FileText, 
   Boxes,
   ClipboardList,
-  Truck
+  Truck,
+  Users
 } from 'lucide-react';
 
 export default function Navbar({ activeTab, customActions }) {
@@ -35,6 +36,7 @@ export default function Navbar({ activeTab, customActions }) {
     { id: 'quotations', label: 'Quotations', to: '/quotations', icon: ClipboardList },
     { id: 'challans', label: 'Delivery Challans', to: '/challans', icon: Truck },
     { id: 'invoices', label: 'Invoice History', to: '/invoices', icon: FileText },
+    { id: 'buyers', label: 'Buyers', to: '/buyers', icon: Users },
     { id: 'materials', label: 'Materials', to: '/materials', icon: Boxes },
   ];
 

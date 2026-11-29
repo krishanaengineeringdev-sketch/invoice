@@ -139,7 +139,7 @@ export default function InvoiceHistoryPage() {
   const filteredAndSortedInvoices = useMemo(() => {
     return invoices
       .filter((inv) => {
-        const clientName = inv.clients?.name || inv.client_name || inv.buyer_name || '';
+        const clientName = inv.buyer_name || inv.clients?.name || inv.client_name || '';
         const invNo = inv.invoice_no || inv.id || '';
 
         const matchesSearch =
@@ -474,7 +474,7 @@ export default function InvoiceHistoryPage() {
           ) : paginatedInvoices.length > 0 ? (
             paginatedInvoices.map((inv) => {
               const invNo = inv.invoice_no || inv.invoice_number || inv.id || 'N/A';
-              const buyerName = inv.clients?.name || inv.client_name || inv.buyer_name || 'N/A';
+              const buyerName = inv.buyer_name || inv.clients?.name || inv.client_name || 'N/A';
               const rawDate = inv.invoice_date || inv.created_at;
               const formattedDate = rawDate 
                 ? new Date(rawDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) 
@@ -551,7 +551,7 @@ export default function InvoiceHistoryPage() {
                         number: inv.invoice_no,
                         date: inv.invoice_date,
                         amount: inv.total_amount,
-                        buyerName: inv.clients?.name || inv.client_name || ''
+                        buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || ''
                       })}
                       className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                       title="Share via WhatsApp"
@@ -564,7 +564,7 @@ export default function InvoiceHistoryPage() {
                         number: inv.invoice_no,
                         date: inv.invoice_date,
                         amount: inv.total_amount,
-                        buyerName: inv.clients?.name || inv.client_name || '',
+                        buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || '',
                         buyerEmail: inv.clients?.email || ''
                       })}
                       className="p-2 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
@@ -699,7 +699,7 @@ export default function InvoiceHistoryPage() {
                 ) : paginatedInvoices.length > 0 ? (
                   paginatedInvoices.map((inv) => {
                     const invNo = inv.invoice_no || inv.invoice_number || inv.id || 'N/A';
-                    const buyerName = inv.clients?.name || inv.client_name || inv.buyer_name || 'N/A';
+                    const buyerName = inv.buyer_name || inv.clients?.name || inv.client_name || 'N/A';
                     const rawDate = inv.invoice_date || inv.created_at;
                     const formattedDate = rawDate 
                       ? new Date(rawDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) 
@@ -801,7 +801,7 @@ export default function InvoiceHistoryPage() {
                                 number: inv.invoice_no,
                                 date: inv.invoice_date,
                                 amount: inv.total_amount,
-                                buyerName: inv.clients?.name || inv.client_name || ''
+                                buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || ''
                               })}
                               className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
                               title="Share via WhatsApp"
@@ -816,7 +816,7 @@ export default function InvoiceHistoryPage() {
                                 number: inv.invoice_no,
                                 date: inv.invoice_date,
                                 amount: inv.total_amount,
-                                buyerName: inv.clients?.name || inv.client_name || '',
+                                buyerName: inv.buyer_name || inv.clients?.name || inv.client_name || '',
                                 buyerEmail: inv.clients?.email || ''
                               })}
                               className="p-1.5 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer"

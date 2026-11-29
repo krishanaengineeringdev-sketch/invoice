@@ -22,6 +22,8 @@ import {
   Sparkles
 } from 'lucide-react';
 import { numberToWords } from '../utils/numberToWords';
+import { saveBuyerToClients } from '../utils/buyerUtils';
+import BuyerPicker from './BuyerPicker';
 
 // Indian Financial Year calculation helper (April 1 to March 31)
 function getIndianFinancialYear(dateObj = new Date()) {
@@ -54,10 +56,13 @@ export default function CreateQuotationPage() {
   const [status, setStatus] = useState('draft');
 
   // Buyer Details State
+  const [selectedClientId, setSelectedClientId] = useState(null);
   const [buyerName, setBuyerName] = useState('');
   const [buyerAddress, setBuyerAddress] = useState('');
   const [buyerGstin, setBuyerGstin] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
+  const [saveAsNewBuyer, setSaveAsNewBuyer] = useState(true);
   const [buyerOrderNo, setBuyerOrderNo] = useState('');
   const [buyerOrderDate, setBuyerOrderDate] = useState('');
 
@@ -125,7 +130,7 @@ export default function CreateQuotationPage() {
         try {
           const { data: qData, error: qErr } = await supabase
             .from('quotations')
-            .select('*, clients(name, address, gstin), quotation_items(*)')
+            .select('*, clients(*), quotation_items(*)')
             .eq('id', id)
             .single();
 
@@ -136,9 +141,11 @@ export default function CreateQuotationPage() {
             setQuotationDate(qData.quotation_date || new Date().toISOString().split('T')[0]);
             setValidUntil(qData.valid_until || '');
             setStatus(qData.status || 'draft');
+            if (qData.client_id) setSelectedClientId(qData.client_id);
             setBuyerName(qData.clients?.name || '');
             setBuyerAddress(qData.clients?.address || '');
             setBuyerGstin(qData.clients?.gstin || '');
+            if (qData.clients?.phone) setBuyerPhone(qData.clients.phone);
             if (qData.clients?.email) setBuyerEmail(qData.clients.email);
 
             if (qData.quotation_items && qData.quotation_items.length > 0) {
@@ -308,55 +315,33 @@ export default function CreateQuotationPage() {
     setIsSaving(true);
 
     try {
-      // 1. Upsert Client (with automatic retry & email fallback)
-      const clientPayload = {
-        name: buyerName.trim(),
-        address: buyerAddress,
-        gstin: buyerGstin
-      };
-      if (buyerEmail.trim()) {
-        clientPayload.email = buyerEmail.trim();
-      }
-
-      let { data: clientData, error: clientErr } = await supabase
-        .from('clients')
-        .upsert(clientPayload, { onConflict: 'name' })
-        .select()
-        .single();
-
-      if (clientErr && clientErr.message?.includes("'email'")) {
-        delete clientPayload.email;
-        const retryNoEmail = await supabase
-          .from('clients')
-          .upsert(clientPayload, { onConflict: 'name' })
-          .select()
-          .single();
-        clientData = retryNoEmail.data;
-        clientErr = retryNoEmail.error;
-      }
-
-      if (clientErr || !clientData) {
-        // Automatic retry once after 500ms delay
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        const retryResult = await supabase
-          .from('clients')
-          .upsert(clientPayload, { onConflict: 'name' })
-          .select()
-          .single();
-
-        clientData = retryResult.data;
-        clientErr = retryResult.error;
-      }
-
-      if (clientErr || !clientData || !clientData.id) {
-        throw new Error('Network issue — please check your connection and try again');
+      // 1. Resolve client_id (use selected saved buyer, or save new buyer if checked)
+      let resolvedClientId = selectedClientId || null;
+      if (!resolvedClientId && saveAsNewBuyer) {
+        try {
+          const clientData = await saveBuyerToClients(
+            {
+              name: buyerName.trim(),
+              address: buyerAddress.trim(),
+              gstin: buyerGstin.trim().toUpperCase(),
+              phone: buyerPhone.trim(),
+              email: buyerEmail.trim()
+            },
+            { mode: 'upsert' }
+          );
+          if (clientData?.id) {
+            resolvedClientId = clientData.id;
+          }
+        } catch (clientErr) {
+          console.warn('Could not auto-save buyer to clients:', clientErr.message);
+        }
       }
 
       const quotationPayload = {
         quotation_no: quotationNo.trim(),
         quotation_date: quotationDate,
         valid_until: validUntil || null,
-        client_id: clientData.id,
+        client_id: resolvedClientId,
         cgst_amount: cgst,
         sgst_amount: sgst,
         rounded_off: roundOff,
@@ -567,18 +552,25 @@ export default function CreateQuotationPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="space-y-3">
-              <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
-                  Buyer Name / Business Title <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Larsen & Toubro Heavy Engineering"
-                  value={buyerName}
-                  onChange={(e) => setBuyerName(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
-                />
-              </div>
+              <BuyerPicker
+                label="Buyer Name / Business Title"
+                value={buyerName}
+                onChange={(val) => {
+                  setBuyerName(val);
+                  setSelectedClientId(null);
+                }}
+                onSelectBuyer={(buyer) => {
+                  setSelectedClientId(buyer.id || null);
+                  setBuyerName(buyer.name || '');
+                  setBuyerAddress(buyer.address || '');
+                  setBuyerGstin((buyer.gstin || '').toUpperCase());
+                  setBuyerPhone(buyer.phone || '');
+                  setBuyerEmail(buyer.email || '');
+                }}
+                saveAsNew={saveAsNewBuyer}
+                onSaveAsNewChange={setSaveAsNewBuyer}
+                placeholder="Search saved buyers or type new name..."
+              />
 
               <div>
                 <label className="block font-semibold text-[#36454F] mb-1">Buyer Address</label>
@@ -593,15 +585,29 @@ export default function CreateQuotationPage() {
             </div>
 
             <div className="space-y-3">
-              <div>
-                <label className="block font-semibold text-[#36454F] mb-1">Buyer GSTIN (Optional)</label>
-                <input
-                  type="text"
-                  placeholder="24AAACL1212K1ZM"
-                  value={buyerGstin}
-                  onChange={(e) => setBuyerGstin(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-[#36454F] mb-1">Buyer GSTIN (Optional)</label>
+                  <input
+                    type="text"
+                    maxLength={15}
+                    placeholder="24AAACL1212K1ZM"
+                    value={buyerGstin}
+                    onChange={(e) => setBuyerGstin(e.target.value.toUpperCase())}
+                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#36454F] mb-1">Buyer Phone</label>
+                  <input
+                    type="tel"
+                    placeholder="e.g. 98422 12345"
+                    value={buyerPhone}
+                    onChange={(e) => setBuyerPhone(e.target.value)}
+                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div>

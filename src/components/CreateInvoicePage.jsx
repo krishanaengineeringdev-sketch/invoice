@@ -25,6 +25,8 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { numberToWords } from '../utils/numberToWords';
+import { saveBuyerToClients } from '../utils/buyerUtils';
+import BuyerPicker from './BuyerPicker';
 
 // Indian Financial Year calculation helper (April 1 to March 31)
 function getIndianFinancialYear(dateObj = new Date()) {
@@ -70,10 +72,13 @@ export default function CreateInvoicePage() {
   const [otherRef, setOtherRef] = useState('');
 
   // Buyer Details State
+  const [selectedClientId, setSelectedClientId] = useState(null);
   const [buyerName, setBuyerName] = useState('');
   const [buyerAddress, setBuyerAddress] = useState('');
   const [buyerGstin, setBuyerGstin] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
+  const [saveAsNewBuyer, setSaveAsNewBuyer] = useState(true);
   const [buyerOrderNo, setBuyerOrderNo] = useState('');
   const [buyerOrderDate, setBuyerOrderDate] = useState('');
 
@@ -141,12 +146,16 @@ export default function CreateInvoicePage() {
   const applyDuplicateData = (sourceData) => {
     if (!sourceData) return;
 
-    // 1. Copy buyer details (name, address, GSTIN, email)
-    const cName = sourceData.clients?.name || sourceData.client_name || '';
+    // 1. Copy buyer details (snapshot fields first, fallback to joined clients)
+    const cName = sourceData.buyer_name || sourceData.clients?.name || sourceData.client_name || '';
+    const cAddr = sourceData.buyer_address || sourceData.clients?.address || '';
+    const cGstin = sourceData.buyer_gstin || sourceData.clients?.gstin || '';
     if (cName) setBuyerName(cName);
-    if (sourceData.clients?.address) setBuyerAddress(sourceData.clients.address);
-    if (sourceData.clients?.gstin) setBuyerGstin(sourceData.clients.gstin);
+    if (cAddr) setBuyerAddress(cAddr);
+    if (cGstin) setBuyerGstin(cGstin);
+    if (sourceData.clients?.phone) setBuyerPhone(sourceData.clients.phone);
     if (sourceData.clients?.email) setBuyerEmail(sourceData.clients.email);
+    if (sourceData.client_id) setSelectedClientId(sourceData.client_id);
 
     // 2. Copy payment mode, dispatch through, destination
     if (sourceData.payment_mode) setPaymentTerms(sourceData.payment_mode);
@@ -209,7 +218,7 @@ export default function CreateInvoicePage() {
         try {
           const { data: existingData, error: loadErr } = await supabase
             .from('invoices')
-            .select('*, clients(name, address, gstin), invoice_items(*)')
+            .select('*, clients(*), invoice_items(*)')
             .eq('id', id)
             .single();
 
@@ -225,10 +234,14 @@ export default function CreateInvoicePage() {
             if (existingData.dispatch_through) setDispatchThrough(existingData.dispatch_through);
             if (existingData.destination) setDestination(existingData.destination);
 
-            const cName = existingData.clients?.name || existingData.client_name || buyerName;
+            if (existingData.client_id) setSelectedClientId(existingData.client_id);
+            const cName = existingData.buyer_name || existingData.clients?.name || existingData.client_name || buyerName;
+            const cAddr = existingData.buyer_address || existingData.clients?.address || '';
+            const cGstin = existingData.buyer_gstin || existingData.clients?.gstin || '';
             setBuyerName(cName);
-            if (existingData.clients?.address) setBuyerAddress(existingData.clients.address);
-            if (existingData.clients?.gstin) setBuyerGstin(existingData.clients.gstin);
+            if (cAddr) setBuyerAddress(cAddr);
+            if (cGstin) setBuyerGstin(cGstin);
+            if (existingData.clients?.phone) setBuyerPhone(existingData.clients.phone);
             if (existingData.clients?.email) setBuyerEmail(existingData.clients.email);
 
             if (existingData.invoice_items && existingData.invoice_items.length > 0) {
@@ -550,54 +563,36 @@ export default function CreateInvoicePage() {
     setIsSaving(true);
 
     try {
-      // Step 1: Upsert client and get client_id (with automatic retry & email fallback)
-      const clientPayload = {
-        name: buyerName.trim(),
-        address: buyerAddress,
-        gstin: buyerGstin
-      };
-      if (buyerEmail.trim()) {
-        clientPayload.email = buyerEmail.trim();
+      // Step 1: Resolve client_id without mutating an already-selected saved buyer
+      let resolvedClientId = selectedClientId || null;
+      if (!resolvedClientId && saveAsNewBuyer) {
+        try {
+          const clientData = await saveBuyerToClients(
+            {
+              name: buyerName.trim(),
+              address: buyerAddress.trim(),
+              gstin: buyerGstin.trim().toUpperCase(),
+              phone: buyerPhone.trim(),
+              email: buyerEmail.trim()
+            },
+            { mode: 'upsert' }
+          );
+          if (clientData?.id) {
+            resolvedClientId = clientData.id;
+          }
+        } catch (clientSaveErr) {
+          console.warn('Could not auto-save buyer to clients:', clientSaveErr.message);
+        }
       }
 
-      let { data: clientData, error: clientErr } = await supabase
-        .from('clients')
-        .upsert(clientPayload, { onConflict: 'name' })
-        .select()
-        .single();
-
-      if (clientErr && clientErr.message?.includes("'email'")) {
-        delete clientPayload.email;
-        const retryNoEmail = await supabase
-          .from('clients')
-          .upsert(clientPayload, { onConflict: 'name' })
-          .select()
-          .single();
-        clientData = retryNoEmail.data;
-        clientErr = retryNoEmail.error;
-      }
-
-      if (clientErr || !clientData) {
-        // Automatic retry once after 500ms delay
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        const retryResult = await supabase
-          .from('clients')
-          .upsert(clientPayload, { onConflict: 'name' })
-          .select()
-          .single();
-
-        clientData = retryResult.data;
-        clientErr = retryResult.error;
-      }
-
-      if (clientErr || !clientData || !clientData.id) {
-        throw new Error('Network issue — please check your connection and try again');
-      }
-
+      // Snapshot buyer fields directly on the invoice row so later edits to the buyer master don't alter saved invoices
       const invoicePayload = {
         invoice_no: invoiceNo.trim(),
         invoice_date: invoiceDate,
-        client_id: clientData.id,
+        client_id: resolvedClientId,
+        buyer_name: buyerName.trim(),
+        buyer_address: buyerAddress.trim(),
+        buyer_gstin: buyerGstin.trim().toUpperCase(),
         buyer_order_no: buyerOrderNo,
         buyer_order_date: buyerOrderDate || null,
         dispatch_doc_no: dispatchDocNo,
@@ -620,12 +615,31 @@ export default function CreateInvoicePage() {
 
       let targetInvoiceId = id;
 
+      const stripMissingInvoiceCol = (err, payloadObj) => {
+        const msg = String(err?.message || '');
+        if (err?.code === '42703' || err?.code === 'PGRST204' || msg.includes('schema cache') || msg.includes('does not exist')) {
+          for (const col of ['challan_id', 'buyer_name', 'buyer_address', 'buyer_gstin']) {
+            if (msg.includes(col) && Object.prototype.hasOwnProperty.call(payloadObj, col)) {
+              delete payloadObj[col];
+              return true;
+            }
+          }
+        }
+        return false;
+      };
+
       if (id) {
         // EDIT MODE: Update existing invoice using .eq('id', id)
-        const { error: updateErr } = await supabase
-          .from('invoices')
-          .update(invoicePayload)
-          .eq('id', id);
+        let workingPayload = { ...invoicePayload };
+        let updateErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const res = await supabase
+            .from('invoices')
+            .update(workingPayload)
+            .eq('id', id);
+          updateErr = res.error;
+          if (!updateErr || !stripMissingInvoiceCol(updateErr, workingPayload)) break;
+        }
 
         if (updateErr) {
           console.error('Invoice update error:', updateErr);
@@ -643,23 +657,18 @@ export default function CreateInvoicePage() {
         }
       } else {
         // CREATE MODE: Insert new invoice record
-        let { data: invoiceData, error: insertErr } = await supabase
-          .from('invoices')
-          .insert(invoicePayload)
-          .select()
-          .single();
-
-        if (insertErr && (insertErr.code === '42703' || insertErr.message?.includes('challan_id'))) {
-          // Schema doesn't have invoices.challan_id yet; fallback gracefully
-          console.warn('invoices.challan_id column not found in database, retrying insert without it');
-          delete invoicePayload.challan_id;
-          const retryResult = await supabase
+        let workingPayload = { ...invoicePayload };
+        let invoiceData = null;
+        let insertErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const res = await supabase
             .from('invoices')
-            .insert(invoicePayload)
+            .insert(workingPayload)
             .select()
             .single();
-          invoiceData = retryResult.data;
-          insertErr = retryResult.error;
+          invoiceData = res.data;
+          insertErr = res.error;
+          if (!insertErr || !stripMissingInvoiceCol(insertErr, workingPayload)) break;
         }
 
         if (insertErr) {
@@ -1007,18 +1016,25 @@ export default function CreateInvoicePage() {
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
-                  Buyer Name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Enter company or buyer name"
-                  value={buyerName}
-                  onChange={(e) => setBuyerName(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-bold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
-                />
-              </div>
+              <BuyerPicker
+                label="Buyer Name"
+                value={buyerName}
+                onChange={(val) => {
+                  setBuyerName(val);
+                  setSelectedClientId(null);
+                }}
+                onSelectBuyer={(buyer) => {
+                  setSelectedClientId(buyer.id || null);
+                  setBuyerName(buyer.name || '');
+                  setBuyerAddress(buyer.address || '');
+                  setBuyerGstin((buyer.gstin || '').toUpperCase());
+                  setBuyerPhone(buyer.phone || '');
+                  setBuyerEmail(buyer.email || '');
+                }}
+                saveAsNew={saveAsNewBuyer}
+                onSaveAsNewChange={setSaveAsNewBuyer}
+                placeholder="Search saved buyers or type new name..."
+              />
 
               <div>
                 <label className="block font-semibold text-[#36454F] mb-1">
@@ -1033,17 +1049,31 @@ export default function CreateInvoicePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-[#36454F] mb-1">
                     GSTIN / UIN
                   </label>
                   <input
                     type="text"
+                    maxLength={15}
                     placeholder="24AAAAA0000A1Z5"
                     value={buyerGstin}
-                    onChange={(e) => setBuyerGstin(e.target.value)}
+                    onChange={(e) => setBuyerGstin(e.target.value.toUpperCase())}
                     className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#36454F] mb-1">
+                    Buyer Phone
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="e.g. 98422 12345"
+                    value={buyerPhone}
+                    onChange={(e) => setBuyerPhone(e.target.value)}
+                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
                   />
                 </div>
 

@@ -7,6 +7,7 @@ import CreateInvoicePage from './components/CreateInvoicePage';
 import InvoicePreviewPage from './components/InvoicePreviewPage';
 import InvoiceHistoryPage from './components/InvoiceHistoryPage';
 import MaterialsPage from './components/MaterialsPage';
+import BuyersPage from './components/BuyersPage';
 import QuotationListPage from './components/QuotationListPage';
 import CreateQuotationPage from './components/CreateQuotationPage';
 import QuotationPreviewPage from './components/QuotationPreviewPage';
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/invoices" element={<InvoiceHistoryPage />} />
             <Route path="/materials" element={<MaterialsPage />} />
+            <Route path="/buyers" element={<BuyersPage />} />
             <Route path="/invoice/new" element={<CreateInvoicePage />} />
             <Route path="/invoice/:id" element={<InvoicePreviewPage />} />
             <Route path="/invoice/:id/edit" element={<CreateInvoicePage />} />

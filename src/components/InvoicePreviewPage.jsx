@@ -101,7 +101,7 @@ export default function InvoicePreviewPage() {
       number: invoice.invoice_no,
       date: formatDate(invoice.invoice_date),
       amount: invoice.total_amount,
-      buyerName: invoice.clients?.name || invoice.client_name || ''
+      buyerName: invoice.buyer_name || invoice.clients?.name || invoice.client_name || ''
     });
   };
 
@@ -112,7 +112,7 @@ export default function InvoicePreviewPage() {
       number: invoice.invoice_no,
       date: formatDate(invoice.invoice_date),
       amount: invoice.total_amount,
-      buyerName: invoice.clients?.name || invoice.client_name || '',
+      buyerName: invoice.buyer_name || invoice.clients?.name || invoice.client_name || '',
       buyerEmail: invoice.clients?.email || ''
     });
   };

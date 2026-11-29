@@ -276,7 +276,7 @@ export default function DashboardPage() {
   // Filtered Recent Invoices (limit to latest 6 rows for dashboard display)
   const filteredInvoices = invoices
     .filter((inv) => {
-      const buyerName = inv.clients?.name || inv.client_name || inv.buyer_name || inv.buyer || '';
+      const buyerName = inv.buyer_name || inv.clients?.name || inv.client_name || inv.buyer || '';
       const invNo = inv.invoice_no || inv.invoice_number || inv.id || '';
 
       const matchesSearch =
@@ -617,7 +617,7 @@ export default function DashboardPage() {
                 ) : filteredInvoices.length > 0 ? (
                   filteredInvoices.map((inv) => {
                     const invNo = inv.invoice_no || inv.invoice_number || inv.id || 'N/A';
-                    const buyerName = inv.clients?.name || inv.client_name || inv.buyer_name || inv.buyer || 'N/A';
+                    const buyerName = inv.buyer_name || inv.clients?.name || inv.client_name || inv.buyer || 'N/A';
                     const invDate = inv.invoice_date || inv.date || inv.created_at;
                     const amountVal = inv.total_amount || inv.amount || 0;
                     const statusVal = inv.status || 'Pending';
@@ -736,7 +736,7 @@ export default function DashboardPage() {
             ) : filteredInvoices.length > 0 ? (
               filteredInvoices.map((inv) => {
                 const invNo = inv.invoice_no || inv.invoice_number || inv.id || 'N/A';
-                const buyerName = inv.clients?.name || inv.client_name || inv.buyer_name || inv.buyer || 'N/A';
+                const buyerName = inv.buyer_name || inv.clients?.name || inv.client_name || inv.buyer || 'N/A';
                 const invDate = inv.invoice_date || inv.date || inv.created_at;
                 const amountVal = inv.total_amount || inv.amount || 0;
                 const statusVal = inv.status || 'Pending';
