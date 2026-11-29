@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import LoginPage from './components/LoginPage';
 import DashboardPage from './components/DashboardPage';
 import CreateInvoicePage from './components/CreateInvoicePage';
@@ -18,39 +19,41 @@ import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<LoginPage />} />
-          
-          {/* Protected Routes (require authenticated session) */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/invoices" element={<InvoiceHistoryPage />} />
-            <Route path="/materials" element={<MaterialsPage />} />
-            <Route path="/buyers" element={<BuyersPage />} />
-            <Route path="/invoice/new" element={<CreateInvoicePage />} />
-            <Route path="/invoice/:id" element={<InvoicePreviewPage />} />
-            <Route path="/invoice/:id/edit" element={<CreateInvoicePage />} />
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<LoginPage />} />
+            
+            {/* Protected Routes (require authenticated session) */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/invoices" element={<InvoiceHistoryPage />} />
+              <Route path="/materials" element={<MaterialsPage />} />
+              <Route path="/buyers" element={<BuyersPage />} />
+              <Route path="/invoice/new" element={<CreateInvoicePage />} />
+              <Route path="/invoice/:id" element={<InvoicePreviewPage />} />
+              <Route path="/invoice/:id/edit" element={<CreateInvoicePage />} />
 
-            {/* Quotations Routes */}
-            <Route path="/quotations" element={<QuotationListPage />} />
-            <Route path="/quotations/new" element={<CreateQuotationPage />} />
-            <Route path="/quotation/:id" element={<QuotationPreviewPage />} />
-            <Route path="/quotation/:id/edit" element={<CreateQuotationPage />} />
+              {/* Quotations Routes */}
+              <Route path="/quotations" element={<QuotationListPage />} />
+              <Route path="/quotations/new" element={<CreateQuotationPage />} />
+              <Route path="/quotation/:id" element={<QuotationPreviewPage />} />
+              <Route path="/quotation/:id/edit" element={<CreateQuotationPage />} />
 
-            {/* Delivery Challans Routes */}
-            <Route path="/challans" element={<DeliveryChallanListPage />} />
-            <Route path="/challans/new" element={<CreateDeliveryChallanPage />} />
-            <Route path="/challan/:id" element={<DeliveryChallanPreviewPage />} />
-            <Route path="/challan/:id/edit" element={<CreateDeliveryChallanPage />} />
-          </Route>
+              {/* Delivery Challans Routes */}
+              <Route path="/challans" element={<DeliveryChallanListPage />} />
+              <Route path="/challans/new" element={<CreateDeliveryChallanPage />} />
+              <Route path="/challan/:id" element={<DeliveryChallanPreviewPage />} />
+              <Route path="/challan/:id/edit" element={<CreateDeliveryChallanPage />} />
+            </Route>
 
-          {/* Fallback route */}
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+            {/* Fallback route */}
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

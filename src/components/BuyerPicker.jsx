@@ -91,18 +91,18 @@ export default function BuyerPicker({
   return (
     <div ref={containerRef} className="relative">
       <div className="flex items-center justify-between mb-1">
-        <label className="block font-semibold text-[#36454F]">
-          {label} {required && <span className="text-rose-500">*</span>}
+        <label className="block font-semibold text-[var(--text)]">
+          {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
         </label>
         {exactMatch && (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-[#4ADE80] bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200 dark:border-emerald-800/70 px-2 py-0.5 rounded-full">
             <Check className="w-2.5 h-2.5" /> Saved Buyer
           </span>
         )}
       </div>
 
       <div className="relative">
-        <Search className="w-3.5 h-3.5 text-[#5C7A99] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           placeholder={placeholder}
@@ -115,12 +115,12 @@ export default function BuyerPicker({
           onKeyDown={(e) => {
             if (e.key === 'Escape') setIsOpen(false);
           }}
-          className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl font-semibold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none min-h-[40px]"
+          className="w-full pl-9 pr-9 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-semibold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none min-h-[40px]"
         />
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#36454F] cursor-pointer"
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
           tabIndex={-1}
           aria-label="Toggle saved buyers list"
         >
@@ -129,11 +129,11 @@ export default function BuyerPicker({
 
         {/* Autocomplete Dropdown */}
         {isOpen && (
-          <div className="absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-100">
+          <div className="absolute left-0 right-0 mt-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl shadow-xl z-30 max-h-64 overflow-y-auto divide-y divide-[var(--border)]">
             {isLoading ? (
-              <div className="px-3.5 py-3 text-xs text-[#5C7A99]">Loading saved buyers...</div>
+              <div className="px-3.5 py-3 text-xs text-[var(--text-muted)]">Loading saved buyers...</div>
             ) : filteredBuyers.length === 0 ? (
-              <div className="px-3.5 py-3 text-xs text-slate-500">
+              <div className="px-3.5 py-3 text-xs text-[var(--text-muted)]">
                 No matching saved buyers found.
               </div>
             ) : (
@@ -144,28 +144,28 @@ export default function BuyerPicker({
                     key={buyer.id}
                     type="button"
                     onClick={() => handleSelect(buyer)}
-                    className={`w-full text-left px-3.5 py-2.5 hover:bg-amber-50/70 transition-colors cursor-pointer flex items-start justify-between gap-2 ${
-                      isSelected ? 'bg-amber-50/90' : ''
+                    className={`w-full text-left px-3.5 py-2.5 hover:bg-[var(--hover)] transition-colors cursor-pointer flex items-start justify-between gap-2 ${
+                      isSelected ? 'bg-amber-50 dark:bg-amber-500/15/90 dark:bg-amber-950/45' : ''
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="font-bold text-xs text-[#36454F] truncate flex items-center gap-1.5">
-                        <Building2 className="w-3.5 h-3.5 text-[#5C7A99] shrink-0" />
+                      <div className="font-bold text-xs text-[var(--text)] truncate flex items-center gap-1.5">
+                        <Building2 className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
                         <span className="truncate">{buyer.name}</span>
                       </div>
-                      <div className="text-[11px] text-[#5C7A99] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="font-mono font-semibold text-slate-600">
+                      <div className="text-[11px] text-[var(--text-muted)] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-mono font-semibold text-[var(--text-muted)]">
                           {formatGstinDisplay(buyer.gstin)}
                         </span>
                         {buyer.phone && <span>• {buyer.phone}</span>}
                       </div>
                       {buyer.address && (
-                        <div className="text-[10px] text-slate-400 truncate max-w-[320px] mt-0.5">
+                        <div className="text-[10px] text-[var(--text-muted)] truncate max-w-[320px] mt-0.5">
                           {buyer.address}
                         </div>
                       )}
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />}
+                    {isSelected && <Check className="w-4 h-4 text-emerald-600 dark:text-[#4ADE80] shrink-0 mt-0.5" />}
                   </button>
                 );
               })
@@ -178,9 +178,9 @@ export default function BuyerPicker({
                 setIsOpen(false);
                 setIsQuickAddOpen(true);
               }}
-              className="w-full text-left px-3.5 py-2.5 bg-slate-50 hover:bg-[#F2A104]/15 text-[#36454F] font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="w-full text-left px-3.5 py-2.5 bg-[var(--hover)] hover:bg-[var(--primary)]/15 text-[var(--text)] font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <Plus className="w-3.5 h-3.5 text-[#F2A104]" />
+              <Plus className="w-3.5 h-3.5 text-[var(--primary)]" />
               <span>
                 {isNewTypedName
                   ? `Add "${value.trim()}" as New Buyer`
@@ -196,19 +196,19 @@ export default function BuyerPicker({
         <button
           type="button"
           onClick={() => setIsQuickAddOpen(true)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5C7A99] hover:text-[#F2A104] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--text-muted)] hover:text-[var(--primary)] transition-colors cursor-pointer"
         >
           <UserPlus className="w-3.5 h-3.5" />
           <span>+ New Buyer</span>
         </button>
 
         {isNewTypedName && typeof onSaveAsNewChange === 'function' && (
-          <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#36454F] bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg cursor-pointer select-none">
+          <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text)] bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-700/60 px-2.5 py-1 rounded-lg cursor-pointer select-none">
             <input
               type="checkbox"
               checked={saveAsNew}
               onChange={(e) => onSaveAsNewChange(e.target.checked)}
-              className="rounded border-slate-300 text-[#F2A104] focus:ring-[#F2A104] cursor-pointer"
+              className="rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--primary)] cursor-pointer"
             />
             <span>Save as new buyer</span>
           </label>

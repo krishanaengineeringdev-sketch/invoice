@@ -252,13 +252,13 @@ export default function QuotationPreviewPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] flex flex-col items-center justify-center p-6 text-[#36454F]">
+      <div className="min-h-screen bg-[var(--page-bg)] flex flex-col items-center justify-center p-6 text-[var(--text)]">
         <div className="flex items-center gap-3 mb-3">
-          <img src="/logo.png" alt="Krishna Engineering" className="w-10 h-10 object-contain rounded-xl shadow-md bg-white p-0.5" />
-          <span className="font-bold text-lg text-[#36454F]">Krishna Engineering</span>
+          <img src="/logo.png" alt="Krishna Engineering" className="w-10 h-10 object-contain rounded-xl shadow-md bg-[var(--card-bg)] p-0.5" />
+          <span className="font-bold text-lg text-[var(--text)]">Krishna Engineering</span>
         </div>
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#5C7A99]">
-          <Loader2 className="w-5 h-5 animate-spin text-[#F2A104]" />
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-muted)]">
+          <Loader2 className="w-5 h-5 animate-spin text-[var(--primary)]" />
           <span>Loading Quotation details...</span>
         </div>
       </div>
@@ -267,15 +267,15 @@ export default function QuotationPreviewPage() {
 
   if (error || !quotation) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] p-6 flex items-center justify-center text-[#36454F]">
-        <div className="max-w-md w-full bg-white rounded-2xl p-8 shadow-xl border border-slate-200 text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-          <h2 className="text-xl font-bold text-[#36454F]">Quotation Not Found</h2>
-          <p className="text-xs text-[#5C7A99]">{error || 'The requested quotation does not exist.'}</p>
+      <div className="min-h-screen bg-[var(--page-bg)] p-6 flex items-center justify-center text-[var(--text)]">
+        <div className="max-w-md w-full bg-[var(--card-bg)] rounded-2xl p-8 shadow-xl border border-[var(--border)] text-center space-y-4">
+          <AlertCircle className="w-12 h-12 text-rose-500 dark:text-rose-400 mx-auto" />
+          <h2 className="text-xl font-bold text-[var(--text)]">Quotation Not Found</h2>
+          <p className="text-xs text-[var(--text-muted)]">{error || 'The requested quotation does not exist.'}</p>
           <div className="pt-2 flex justify-center gap-3">
             <Link
               to="/quotations"
-              className="px-4 py-2 rounded-xl bg-[#36454F] text-white text-xs font-bold hover:bg-[#2c3840] transition-colors"
+              className="px-4 py-2 rounded-xl bg-[var(--navbar-bg)] text-[var(--navbar-text)] text-xs font-bold hover:bg-gray-600 transition-colors"
             >
               Back to Quotations
             </Link>
@@ -344,7 +344,7 @@ export default function QuotationPreviewPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="min-h-screen bg-[#F4F5F6] dark:bg-slate-950 text-[#36454F] dark:text-slate-100 flex flex-col font-sans pb-24 min-[900px]:pb-16 print:pb-0 print:min-h-0 print:bg-white"
+      className="min-h-screen bg-[var(--page-bg)] text-[var(--text)] flex flex-col font-sans pb-24 min-[900px]:pb-16 print:pb-0 print:min-h-0 print:bg-[var(--card-bg)]"
     >
       {/* Unified Action Navbar */}
       <PreviewTopBar
@@ -391,13 +391,13 @@ export default function QuotationPreviewPage() {
 
       {/* View Mode Hint & Full Size Toggle */}
       <div className="max-w-[1440px] w-full mx-auto px-3 min-[900px]:px-6 pt-3 flex items-center justify-between gap-2 text-xs print:hidden">
-        <span className="text-[11px] text-[#5C7A99] dark:text-slate-400 font-medium">
+        <span className="text-[11px] text-[var(--text-muted)] font-medium">
           Choose WhatsApp / Gmail in the next screen
         </span>
         <button
           type="button"
           onClick={() => setIsFullSize(!isFullSize)}
-          className="font-bold text-[#36454F] dark:text-slate-100 hover:text-[#F2A104] bg-white dark:bg-slate-800 px-3.5 h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all text-xs whitespace-nowrap ml-auto"
+          className="font-bold text-[var(--text)] hover:text-[var(--primary)] bg-[var(--card-bg)] px-3.5 h-[44px] rounded-xl border border-[var(--border)] shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all text-xs whitespace-nowrap ml-auto"
         >
           {isFullSize ? 'Fit to Screen' : '100% Full Size'}
         </button>
@@ -418,29 +418,29 @@ export default function QuotationPreviewPage() {
       {/* Convert Modal */}
       <AnimatePresence>
         {showConvertModal && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200"
+              className="bg-[var(--card-bg)] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-[var(--border)]"
             >
-              <div className="flex items-center gap-3 text-indigo-600">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+              <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-300">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-[#36454F] text-base">Convert Quotation to Invoice?</h3>
-                  <p className="text-xs text-[#5C7A99]">{quotation.quotation_no}</p>
+                  <h3 className="font-bold text-[var(--text)] text-base">Convert Quotation to Invoice?</h3>
+                  <p className="text-xs text-[var(--text-muted)]">{quotation.quotation_no}</p>
                 </div>
               </div>
 
-              <p className="text-xs text-[#5C7A99] leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                 This will instantly generate a new GST Tax Invoice with pre-filled line items from this quotation.
               </p>
 
               {convertError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-semibold">
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800/70 rounded-xl text-xs text-rose-700 dark:text-rose-300 font-semibold">
                   {convertError}
                 </div>
               )}
@@ -450,7 +450,7 @@ export default function QuotationPreviewPage() {
                   type="button"
                   onClick={() => setShowConvertModal(false)}
                   disabled={isConverting}
-                  className="px-4 py-2 rounded-xl bg-slate-100 text-[#5C7A99] font-bold text-xs hover:bg-slate-200 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[var(--hover)] text-[var(--text-muted)] font-bold text-xs hover:bg-[var(--border)] transition-colors"
                 >
                   Cancel
                 </button>

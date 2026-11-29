@@ -55,25 +55,25 @@ export default function StateDropdown({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none min-h-[42px] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 text-left"
+        className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl text-xs font-semibold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none min-h-[42px] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 text-left"
       >
         <span className="flex items-center gap-2 min-w-0 truncate">
-          <MapPin className="w-3.5 h-3.5 text-[#5C7A99] shrink-0" />
+          <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
           {selectedState ? (
             <span className="truncate">
-              {selectedState.name} <span className="font-mono text-[#5C7A99]">({selectedState.code})</span>
+              {selectedState.name} <span className="font-mono text-[var(--text-muted)]">({selectedState.code})</span>
             </span>
           ) : (
-            <span className="text-slate-400 font-normal truncate">{placeholder}</span>
+            <span className="text-[var(--text-muted)] font-normal truncate">{placeholder}</span>
           )}
         </span>
-        <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-[var(--text-muted)] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
-          <div className="p-2 border-b border-slate-100 bg-slate-50 flex items-center gap-1.5">
-            <Search className="w-3.5 h-3.5 text-[#5C7A99] shrink-0" />
+        <div className="absolute left-0 right-0 mt-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl shadow-xl z-40 overflow-hidden">
+          <div className="p-2 border-b border-[var(--border)] bg-[var(--hover)] flex items-center gap-1.5">
+            <Search className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
             <input
               type="text"
               value={search}
@@ -83,22 +83,22 @@ export default function StateDropdown({
               }}
               placeholder="Search state or code (e.g. 32, Kerala)..."
               autoFocus
-              className="w-full text-xs bg-transparent text-[#36454F] focus:outline-none py-1"
+              className="w-full text-xs bg-transparent text-[var(--text)] focus:outline-none py-1"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="p-0.5 text-slate-400 hover:text-[#36454F] cursor-pointer"
+                className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-56 overflow-y-auto divide-y divide-[var(--border)]">
             {filteredStates.length === 0 ? (
-              <div className="px-3.5 py-3 text-xs text-slate-400 text-center">
+              <div className="px-3.5 py-3 text-xs text-[var(--text-muted)] text-center">
                 No matching state found.
               </div>
             ) : (
@@ -109,15 +109,15 @@ export default function StateDropdown({
                     key={st.code}
                     type="button"
                     onClick={() => handleSelect(st)}
-                    className={`w-full text-left px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-amber-50/70 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-amber-50 font-bold text-[#36454F]' : 'text-[#36454F]'
+                    className={`w-full text-left px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[var(--hover)] transition-colors cursor-pointer ${
+                      isSelected ? 'bg-amber-50 dark:bg-amber-500/15 font-bold text-[var(--text)]' : 'text-[var(--text)]'
                     }`}
                   >
                     <span>
                       {st.name}{' '}
-                      <span className="font-mono text-[#5C7A99] font-semibold">({st.code})</span>
+                      <span className="font-mono text-[var(--text-muted)] font-semibold">({st.code})</span>
                     </span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ADE80] shrink-0" />}
                   </button>
                 );
               })

@@ -824,13 +824,13 @@ export default function CreateInvoicePage() {
 
   if (isLoadingDuplicate) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] flex flex-col items-center justify-center p-6 text-[#36454F]">
+      <div className="min-h-screen bg-[var(--page-bg)] flex flex-col items-center justify-center p-6 text-[var(--text)]">
         <div className="flex items-center gap-3 mb-3">
-          <img src="/logo.png" alt="Krishna Engineering" className="w-10 h-10 object-contain rounded-xl shadow-md bg-white p-0.5" />
-          <span className="font-bold text-lg text-[#36454F]">Krishna Engineering</span>
+          <img src="/logo.png" alt="Krishna Engineering" className="w-10 h-10 object-contain rounded-xl shadow-md bg-[var(--card-bg)] p-0.5" />
+          <span className="font-bold text-lg text-[var(--text)]">Krishna Engineering</span>
         </div>
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#5C7A99]">
-          <Loader2 className="w-5 h-5 animate-spin text-[#F2A104]" />
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-muted)]">
+          <Loader2 className="w-5 h-5 animate-spin text-[var(--primary)]" />
           <span>Loading invoice to duplicate...</span>
         </div>
       </div>
@@ -839,25 +839,25 @@ export default function CreateInvoicePage() {
 
   if (duplicateError) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] flex flex-col font-sans">
+      <div className="min-h-screen bg-[var(--page-bg)] flex flex-col font-sans">
         <Navbar activeTab="create" />
         <main className="flex-1 max-w-lg w-full mx-auto px-4 py-16 flex flex-col items-center justify-center text-center">
-          <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-200/80 w-full space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
+          <div className="bg-[var(--card-bg)] p-8 rounded-2xl shadow-xl border border-[var(--border)] w-full space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/45 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto border border-rose-200 dark:border-rose-800/70">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-[#36454F]">Failed to Duplicate Invoice</h3>
-            <p className="text-xs text-[#5C7A99] leading-relaxed">{duplicateError}</p>
+            <h3 className="text-lg font-bold text-[var(--text)]">Failed to Duplicate Invoice</h3>
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed">{duplicateError}</p>
             <div className="pt-2 flex justify-center gap-3">
               <Link
                 to="/invoices"
-                className="px-4 py-2 rounded-xl bg-[#36454F] hover:bg-[#2c3840] text-white text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-[var(--navbar-bg)] hover:bg-gray-600 text-[var(--navbar-text)] text-xs font-bold transition-colors"
               >
                 Back to Invoices
               </Link>
               <Link
                 to="/invoice/new"
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#5C7A99] text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-[var(--hover)] hover:bg-[var(--border)] text-[var(--text-muted)] text-xs font-bold transition-colors"
               >
                 Create Blank Invoice
               </Link>
@@ -873,7 +873,7 @@ export default function CreateInvoicePage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="min-h-screen bg-[#F4F5F6] text-[#36454F] flex flex-col font-sans pb-16 overflow-x-hidden"
+      className="min-h-screen bg-[var(--page-bg)] text-[var(--text)] flex flex-col font-sans pb-16 overflow-x-hidden"
     >
       
       {/* Responsive Top Navbar */}
@@ -884,14 +884,14 @@ export default function CreateInvoicePage() {
 
         {/* Duplicate Invoice Notification Banner */}
         {duplicateSourceNo && (
-          <div className="bg-purple-50 border border-purple-200 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-purple-900 font-semibold print:hidden animate-fade-in">
+          <div className="bg-purple-50 dark:bg-purple-950/45 border border-purple-200 dark:border-purple-700/60 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-purple-900 dark:text-purple-200 font-semibold print:hidden animate-fade-in">
             <div className="flex items-center gap-2.5">
-              <Copy className="w-5 h-5 text-purple-600 shrink-0" />
+              <Copy className="w-5 h-5 text-purple-600 dark:text-purple-300 shrink-0" />
               <div>
                 <span className="font-bold text-purple-950">
                   Duplicated from Invoice {duplicateSourceNo}. Review and save.
                 </span>
-                <span className="block text-[11px] text-purple-700 font-normal mt-0.5">
+                <span className="block text-[11px] text-purple-700 dark:text-purple-300 font-normal mt-0.5">
                   Buyer details, payment terms, dispatch settings, and line items have been copied. A new sequential invoice number and today's date have been assigned.
                 </span>
               </div>
@@ -899,7 +899,7 @@ export default function CreateInvoicePage() {
             <button
               type="button"
               onClick={() => setDuplicateSourceNo(null)}
-              className="text-purple-700 hover:text-purple-900 font-bold ml-2 text-xs cursor-pointer p-1 rounded-lg hover:bg-purple-100 transition-colors"
+              className="text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-purple-100 dark:text-purple-200 font-bold ml-2 text-xs cursor-pointer p-1 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-500/25 dark:bg-purple-500/20 transition-colors"
               title="Dismiss notification"
             >
               <X className="w-4 h-4" />
@@ -909,12 +909,12 @@ export default function CreateInvoicePage() {
 
         {/* Challan Conversion Banner */}
         {sourceChallan && (
-          <div className="bg-indigo-50 border border-indigo-200 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-indigo-900 font-semibold print:hidden animate-fade-in">
+          <div className="bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-700/60 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-indigo-900 dark:text-[#93C5FD] font-semibold print:hidden animate-fade-in">
             <div className="flex items-center gap-2.5">
-              <Sparkles className="w-5 h-5 text-indigo-600 shrink-0" />
+              <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-300 shrink-0" />
               <div>
                 <span className="font-bold text-indigo-950">Converting from Delivery Challan: {sourceChallan.challan_no}</span>
-                <span className="block text-[11px] text-indigo-700 font-normal">
+                <span className="block text-[11px] text-indigo-700 dark:text-[#93C5FD] font-normal">
                   Buyer details and {sourceChallan.delivery_challan_items?.length || 0} line items pre-filled for {sourceChallan.purpose || 'goods movement'}. Please enter the Rate (₹) and Discount (%) to generate GST totals.
                 </span>
               </div>
@@ -924,14 +924,14 @@ export default function CreateInvoicePage() {
         
         {/* Validation Error Alert Banner */}
         {validationError && (
-          <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-amber-900 font-semibold animate-shake print:hidden">
+          <div className="bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-700/60 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-amber-900 dark:text-amber-200 font-semibold animate-shake print:hidden">
             <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-[#FBBF24] shrink-0" />
               <span>{validationError}</span>
             </div>
             <button 
               onClick={() => setValidationError('')} 
-              className="text-amber-700 hover:text-amber-900 font-bold"
+              className="text-amber-700 dark:text-[#FBBF24] hover:text-amber-900 dark:hover:text-amber-200 dark:text-amber-200 font-bold"
             >
               Dismiss
             </button>
@@ -940,14 +940,14 @@ export default function CreateInvoicePage() {
 
         {/* Supabase Save Error Alert Banner */}
         {saveError && (
-          <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-rose-900 font-semibold animate-shake print:hidden">
+          <div className="bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800/70 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-rose-900 dark:text-rose-200 font-semibold animate-shake print:hidden">
             <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{saveError}</span>
             </div>
             <button 
               onClick={() => setSaveError(null)} 
-              className="text-rose-700 hover:text-rose-900 font-bold"
+              className="text-rose-700 dark:text-rose-300 hover:text-rose-900 dark:hover:text-rose-100 dark:text-rose-200 font-bold"
             >
               Dismiss
             </button>
@@ -966,65 +966,65 @@ export default function CreateInvoicePage() {
         )}
 
         {/* Invoice Title Card */}
-        <div className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#F2A104] flex items-center justify-center border border-amber-200/60">
+            <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-[var(--primary)] flex items-center justify-center border border-amber-200 dark:border-amber-700/60/60 dark:border-amber-500/30">
               <FileText className="w-6 h-6" />
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5C7A99] uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#F2A104]" /> GSTIN: 33AKDPD9814C1ZN
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" /> GSTIN: 33AKDPD9814C1ZN
               </div>
-              <h2 className="text-2xl font-bold text-[#36454F] font-heading">
+              <h2 className="text-2xl font-bold text-[var(--text)] font-heading">
                 TAX INVOICE {id ? `(Edit Mode)` : ''}
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto bg-[#F4F5F6] px-4 py-2 rounded-xl border border-slate-200">
-            <span className="text-xs text-[#5C7A99] font-bold">INVOICE NO:</span>
-            <span className="text-sm font-bold font-mono text-[#36454F]">{invoiceNo || 'Pending'}</span>
+          <div className="flex items-center gap-2 self-start sm:self-auto bg-[var(--hover)] px-4 py-2 rounded-xl border border-[var(--border)]">
+            <span className="text-xs text-[var(--text-muted)] font-bold">INVOICE NO:</span>
+            <span className="text-sm font-bold font-mono text-[var(--text)]">{invoiceNo || 'Pending'}</span>
           </div>
         </div>
 
         {/* SECTION 1: Header Metadata Grid */}
-        <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-          <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-100">
-            <Calendar className="w-4 h-4 text-[#F2A104]" /> 1. Header & Reference Details
+        <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+          <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+            <Calendar className="w-4 h-4 text-[var(--primary)]" /> 1. Header & Reference Details
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             
             {/* Invoice No (Pre-filled FY Format, Editable) */}
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">
-                Invoice No. <span className="text-rose-500">*</span>
+              <label className="block font-semibold text-[var(--text)] mb-1">
+                Invoice No. <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. 42(2026-27)"
                 value={invoiceNo}
                 onChange={(e) => setInvoiceNo(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono font-bold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-mono font-bold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
             {/* Date */}
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">
-                Invoice Date <span className="text-rose-500">*</span>
+              <label className="block font-semibold text-[var(--text)] mb-1">
+                Invoice Date <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <input
                 type="date"
                 value={invoiceDate}
                 onChange={(e) => setInvoiceDate(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
             {/* Delivery Note */}
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">
+              <label className="block font-semibold text-[var(--text)] mb-1">
                 Delivery Note
               </label>
               <input
@@ -1032,19 +1032,19 @@ export default function CreateInvoicePage() {
                 placeholder="e.g. DN-8829/2026"
                 value={deliveryNote}
                 onChange={(e) => setDeliveryNote(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
             {/* Mode / Terms of Payment */}
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">
+              <label className="block font-semibold text-[var(--text)] mb-1">
                 Mode / Terms of Payment
               </label>
               <select
                 value={paymentTerms}
                 onChange={(e) => setPaymentTerms(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none cursor-pointer"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none cursor-pointer"
               >
                 <option value="30 Days Net">30 Days Net</option>
                 <option value="Immediate / Cash">Immediate / Cash</option>
@@ -1055,7 +1055,7 @@ export default function CreateInvoicePage() {
 
             {/* Supplier's Ref */}
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">
+              <label className="block font-semibold text-[var(--text)] mb-1">
                 Supplier's Ref.
               </label>
               <input
@@ -1063,13 +1063,13 @@ export default function CreateInvoicePage() {
                 placeholder="e.g. KE/QUO/2026/412"
                 value={supplierRef}
                 onChange={(e) => setSupplierRef(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
             {/* Other Reference */}
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">
+              <label className="block font-semibold text-[var(--text)] mb-1">
                 Other Reference
               </label>
               <input
@@ -1077,7 +1077,7 @@ export default function CreateInvoicePage() {
                 placeholder="e.g. PO-88491-REV2"
                 value={otherRef}
                 onChange={(e) => setOtherRef(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
@@ -1088,9 +1088,9 @@ export default function CreateInvoicePage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
           {/* Buyer Details Card */}
-          <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-            <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-100">
-              <UserCheck className="w-4 h-4 text-[#F2A104]" /> 2. Buyer (Billed To) Details
+          <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+            <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+              <UserCheck className="w-4 h-4 text-[var(--primary)]" /> 2. Buyer (Billed To) Details
             </h3>
 
             <div className="space-y-3 text-xs">
@@ -1124,21 +1124,21 @@ export default function CreateInvoicePage() {
               />
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
-                  Billing Address <span className="text-rose-500">*</span>
+                <label className="block font-semibold text-[var(--text)] mb-1">
+                  Billing Address <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <textarea
                   rows={2}
                   placeholder="Full billing address with Pincode"
                   value={buyerAddress}
                   onChange={(e) => setBuyerAddress(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     GSTIN / UIN
                   </label>
                   <input
@@ -1157,12 +1157,12 @@ export default function CreateInvoicePage() {
                         }
                       }
                     }}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none uppercase"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-mono text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none uppercase"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     Buyer Phone
                   </label>
                   <input
@@ -1170,12 +1170,12 @@ export default function CreateInvoicePage() {
                     placeholder="e.g. 98422 12345"
                     value={buyerPhone}
                     onChange={(e) => setBuyerPhone(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     Buyer Email Address
                   </label>
                   <input
@@ -1183,7 +1183,7 @@ export default function CreateInvoicePage() {
                     placeholder="buyer@company.com"
                     value={buyerEmail}
                     onChange={(e) => setBuyerEmail(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1191,14 +1191,14 @@ export default function CreateInvoicePage() {
               {/* Place of Supply */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block font-semibold text-[#36454F]">
+                  <label className="block font-semibold text-[var(--text)]">
                     Place of Supply (Delivery State)
                   </label>
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       activeTaxType === 'igst'
-                        ? 'bg-indigo-100 text-indigo-800 border border-indigo-200'
-                        : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                        ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700/60'
+                        : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-[#4ADE80] border border-emerald-200 dark:border-emerald-800/70'
                     }`}
                   >
                     {activeTaxType === 'igst' ? 'Inter-state: IGST' : 'Intra-state: CGST + SGST'}
@@ -1221,7 +1221,7 @@ export default function CreateInvoicePage() {
               </div>
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     Buyer's Order No.
                   </label>
                   <input
@@ -1229,19 +1229,19 @@ export default function CreateInvoicePage() {
                     placeholder="PO Number"
                     value={buyerOrderNo}
                     onChange={(e) => setBuyerOrderNo(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     Order Date
                   </label>
                   <input
                     type="date"
                     value={buyerOrderDate}
                     onChange={(e) => setBuyerOrderDate(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1249,15 +1249,15 @@ export default function CreateInvoicePage() {
             </section>
 
           {/* Dispatch Details Card */}
-          <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-            <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-100">
-              <Truck className="w-4 h-4 text-[#F2A104]" /> 3. Dispatch & Transport Details
+          <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+            <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+              <Truck className="w-4 h-4 text-[var(--primary)]" /> 3. Dispatch & Transport Details
             </h3>
 
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     Dispatch Document No. (LR)
                   </label>
                   <input
@@ -1265,25 +1265,25 @@ export default function CreateInvoicePage() {
                     placeholder="e.g. LR-994182"
                     value={dispatchDocNo}
                     onChange={(e) => setDispatchDocNo(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     Delivery Note Date
                   </label>
                   <input
                     type="date"
                     value={deliveryNoteDate}
                     onChange={(e) => setDeliveryNoteDate(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
+                <label className="block font-semibold text-[var(--text)] mb-1">
                   Dispatched Through
                 </label>
                 <input
@@ -1291,12 +1291,12 @@ export default function CreateInvoicePage() {
                   placeholder="e.g. VRL Logistics Transport"
                   value={dispatchThrough}
                   onChange={(e) => setDispatchThrough(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
+                <label className="block font-semibold text-[var(--text)] mb-1">
                   Destination / Delivery Site
                 </label>
                 <input
@@ -1304,7 +1304,7 @@ export default function CreateInvoicePage() {
                   placeholder="e.g. Hazira Works, Surat, Gujarat"
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                 />
               </div>
             </div>
@@ -1313,19 +1313,19 @@ export default function CreateInvoicePage() {
         </div>
 
         {/* SECTION 4: Dynamic Line Items Table */}
-        <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-[#F2A104]" /> 4. Particulars of Goods & Services
+        <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+            <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-[var(--primary)]" /> 4. Particulars of Goods & Services
             </h3>
-            <span className="text-[11px] text-[#5C7A99]">
+            <span className="text-[11px] text-[var(--text-muted)]">
               {items.length} {items.length === 1 ? 'item' : 'items'} added
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
             <table className="w-full min-w-[750px] text-left text-xs">
-              <thead className="bg-[#36454F] text-white uppercase text-[10px] font-bold tracking-wider">
+              <thead className="bg-[var(--table-header-bg)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase text-[10px] font-bold tracking-wider">
                 <tr>
                   <th className="px-3 py-3 text-center w-12">Sl No.</th>
                   <th className="px-4 py-3 min-w-[240px]">Description of Goods</th>
@@ -1338,7 +1338,7 @@ export default function CreateInvoicePage() {
                   <th className="px-3 py-3 text-center w-12">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-[var(--border)] bg-[var(--card-bg)]">
                 <AnimatePresence initial={false}>
                   {items.map((item, index) => (
                     <motion.tr 
@@ -1347,11 +1347,11 @@ export default function CreateInvoicePage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ duration: 0.2, ease: "easeInOut" }}
-                      className="hover:bg-[#F4F5F6]/50 transition-colors"
+                      className="hover:bg-[var(--hover)] transition-colors"
                     >
                       
                       {/* Sl No. */}
-                      <td className="px-3 py-3 text-center font-bold text-[#5C7A99]">
+                      <td className="px-3 py-3 text-center font-bold text-[var(--text-muted)]">
                         {index + 1}
                       </td>
 
@@ -1360,14 +1360,14 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           
                           {/* Mode Toggle Switch: Select Existing vs Type New */}
-                          <div className="inline-flex w-full sm:w-auto items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                          <div className="inline-flex w-full sm:w-auto items-center p-0.5 bg-[var(--hover)] rounded-lg border border-[var(--border)]">
                             <button
                               type="button"
                               onClick={() => handleToggleRowMode(item.id, 'existing')}
                               className={`flex-1 sm:flex-initial px-2 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer text-center ${
                                 (item.mode || 'existing') === 'existing'
-                                  ? 'bg-[#F2A104] text-[#36454F] shadow-xs'
-                                  : 'text-[#5C7A99] hover:text-[#36454F]'
+                                  ? 'bg-[var(--primary)] text-[#111827] shadow-xs'
+                                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                               }`}
                             >
                               Select Existing
@@ -1377,8 +1377,8 @@ export default function CreateInvoicePage() {
                               onClick={() => handleToggleRowMode(item.id, 'new')}
                               className={`flex-1 sm:flex-initial px-2 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer text-center ${
                                 item.mode === 'new'
-                                  ? 'bg-[#F2A104] text-[#36454F] shadow-xs'
-                                  : 'text-[#5C7A99] hover:text-[#36454F]'
+                                  ? 'bg-[var(--primary)] text-[#111827] shadow-xs'
+                                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                               }`}
                             >
                               Type New
@@ -1391,7 +1391,7 @@ export default function CreateInvoicePage() {
                               <select
                                 value={item.selectedMaterialId || ''}
                                 onChange={(e) => handleSelectMaterial(item.id, e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-semibold text-[#36454F] focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none cursor-pointer transition-colors duration-150"
+                                className="w-full px-2.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-semibold text-[var(--text)] focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none cursor-pointer transition-colors duration-150"
                               >
                                 <option value="">-- Choose Material from Catalog --</option>
                                 {materialsCatalog.map((mat) => (
@@ -1406,7 +1406,7 @@ export default function CreateInvoicePage() {
                                   placeholder="Edit selected description..."
                                   value={item.description}
                                   onChange={(e) => handleItemChange(item.id, 'description', e.target.value)}
-                                  className="w-full px-2.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-medium text-[#36454F] focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none transition-colors duration-150"
+                                  className="w-full px-2.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-medium text-[var(--text)] focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none transition-colors duration-150"
                                 />
                               )}
                             </div>
@@ -1417,7 +1417,7 @@ export default function CreateInvoicePage() {
                               placeholder="Enter custom item name & specifications..."
                               value={item.description}
                               onChange={(e) => handleItemChange(item.id, 'description', e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-medium text-[#36454F] focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none transition-colors duration-150"
+                              className="w-full px-2.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-medium text-[var(--text)] focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none transition-colors duration-150"
                             />
                           )}
 
@@ -1431,7 +1431,7 @@ export default function CreateInvoicePage() {
                           placeholder="73090090"
                           value={item.hsn}
                           onChange={(e) => handleItemChange(item.id, 'hsn', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-mono text-[#36454F] text-center focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none transition-colors duration-150"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-mono text-[var(--text)] text-center focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none transition-colors duration-150"
                         />
                       </td>
 
@@ -1443,7 +1443,7 @@ export default function CreateInvoicePage() {
                           step="any"
                           value={item.quantity}
                           onChange={(e) => handleItemChange(item.id, 'quantity', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-bold text-[#36454F] text-center focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none transition-colors duration-150"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-bold text-[var(--text)] text-center focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none transition-colors duration-150"
                         />
                       </td>
 
@@ -1455,7 +1455,7 @@ export default function CreateInvoicePage() {
                           step="any"
                           value={item.rate}
                           onChange={(e) => handleItemChange(item.id, 'rate', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-mono font-bold text-[#36454F] text-right focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none transition-colors duration-150"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-mono font-bold text-[var(--text)] text-right focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none transition-colors duration-150"
                         />
                       </td>
 
@@ -1464,7 +1464,7 @@ export default function CreateInvoicePage() {
                         <select
                           value={item.per}
                           onChange={(e) => handleItemChange(item.id, 'per', e.target.value)}
-                          className="w-full px-1.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs text-[#36454F] text-center focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none cursor-pointer transition-colors duration-150"
+                          className="w-full px-1.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] text-center focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none cursor-pointer transition-colors duration-150"
                         >
                           <option value="Nos">Nos</option>
                           <option value="Sets">Sets</option>
@@ -1483,12 +1483,12 @@ export default function CreateInvoicePage() {
                           max="100"
                           value={item.discount}
                           onChange={(e) => handleItemChange(item.id, 'discount', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-mono text-[#36454F] text-center focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none transition-colors duration-150"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-mono text-[var(--text)] text-center focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none transition-colors duration-150"
                         />
                       </td>
 
                       {/* Amount (Calculated) */}
-                      <td className="px-4 py-3 text-right font-mono font-bold text-[#36454F]">
+                      <td className="px-4 py-3 text-right font-mono font-bold text-[var(--text)]">
                         ₹ {item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
 
@@ -1500,8 +1500,8 @@ export default function CreateInvoicePage() {
                           disabled={items.length === 1}
                           className={`p-1.5 rounded-lg transition-all duration-150 active:scale-90 ${
                             items.length === 1
-                              ? 'text-slate-300 cursor-not-allowed'
-                              : 'text-rose-500 hover:bg-rose-50 cursor-pointer'
+                              ? 'text-[var(--text-muted)] cursor-not-allowed'
+                              : 'text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/45 dark:bg-rose-950/45 cursor-pointer'
                           }`}
                           title="Remove row"
                         >
@@ -1521,7 +1521,7 @@ export default function CreateInvoicePage() {
             <button
               type="button"
               onClick={handleAddItem}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F4F5F6] hover:bg-[#5C7A99] text-[#5C7A99] hover:text-white font-bold text-xs transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer border border-slate-200"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--hover)] hover:bg-[var(--navbar-bg)] text-[var(--text-muted)] hover:text-white font-bold text-xs transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer border border-[var(--border)]"
             >
               <Plus className="w-4 h-4" />
               <span>Add Row</span>
@@ -1536,35 +1536,35 @@ export default function CreateInvoicePage() {
           <div className="lg:col-span-7 space-y-4">
             
             {/* Amount Chargeable in Words */}
-            <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-1.5">
-              <label className="text-[11px] font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#F2A104]" /> Amount Chargeable in Words
+            <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-xs border border-[var(--border)] space-y-1.5">
+              <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[var(--primary)]" /> Amount Chargeable in Words
               </label>
-              <div className="bg-[#F4F5F6] p-3 rounded-xl border border-slate-200 font-bold text-xs text-[#36454F] leading-relaxed">
+              <div className="bg-[var(--hover)] p-3 rounded-xl border border-[var(--border)] font-bold text-xs text-[var(--text)] leading-relaxed">
                 {numberToWords(grandTotal)}
               </div>
             </div>
 
             {/* Tax Amount in Words */}
-            <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-1.5">
-              <label className="text-[11px] font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#F2A104]" /> Tax Amount in Words (18% Total GST)
+            <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-xs border border-[var(--border)] space-y-1.5">
+              <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[var(--primary)]" /> Tax Amount in Words (18% Total GST)
               </label>
-              <div className="bg-[#F4F5F6] p-3 rounded-xl border border-slate-200 font-semibold text-xs text-[#5C7A99] leading-relaxed">
+              <div className="bg-[var(--hover)] p-3 rounded-xl border border-[var(--border)] font-semibold text-xs text-[var(--text-muted)] leading-relaxed">
                 {numberToWords(totalTax)}
               </div>
             </div>
 
             {/* Bank Payment Details */}
-            <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 text-xs space-y-2">
-              <h4 className="font-bold text-[#36454F] font-heading flex items-center gap-1.5">
+            <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-xs border border-[var(--border)] text-xs space-y-2">
+              <h4 className="font-bold text-[var(--text)] font-heading flex items-center gap-1.5">
                 Company Bank Details for RTGS/NEFT:
               </h4>
-              <div className="grid grid-cols-2 gap-2 text-[11px] text-[#5C7A99] font-medium bg-[#F4F5F6] p-3 rounded-xl">
-                <div>Bank: <span className="font-bold text-[#36454F]">State Bank of India</span></div>
-                <div>Branch: <span className="font-bold text-[#36454F]">Industrial Estate Vadodara</span></div>
-                <div>A/C No: <span className="font-mono font-bold text-[#36454F]">389920104829</span></div>
-                <div>IFSC: <span className="font-mono font-bold text-[#36454F]">SBIN0004128</span></div>
+              <div className="grid grid-cols-2 gap-2 text-[11px] text-[var(--text-muted)] font-medium bg-[var(--hover)] p-3 rounded-xl">
+                <div>Bank: <span className="font-bold text-[var(--text)]">State Bank of India</span></div>
+                <div>Branch: <span className="font-bold text-[var(--text)]">Industrial Estate Vadodara</span></div>
+                <div>A/C No: <span className="font-mono font-bold text-[var(--text)]">389920104829</span></div>
+                <div>IFSC: <span className="font-mono font-bold text-[var(--text)]">SBIN0004128</span></div>
               </div>
             </div>
 
@@ -1572,9 +1572,9 @@ export default function CreateInvoicePage() {
 
           {/* Right Column: Visually Distinct Totals Section */}
           <div className="lg:col-span-5">
-            <div className="bg-[#36454F] text-white rounded-2xl p-6 shadow-md border border-[#36454F] space-y-3">
+            <div className="bg-[var(--navbar-bg)] text-[var(--navbar-text)] rounded-2xl p-6 shadow-md border border-[var(--border)] space-y-3">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-                <h3 className="text-xs font-bold text-[#F2A104] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[var(--primary)] uppercase tracking-wider">
                   Tax & Calculation Summary
                 </h3>
                 <span
@@ -1591,7 +1591,7 @@ export default function CreateInvoicePage() {
               <div className="space-y-2 text-xs">
                 
                 {/* Taxable Subtotal */}
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex justify-between items-center text-gray-200">
                   <span>Taxable Value (Subtotal)</span>
                   <span className="font-mono font-semibold text-white">
                     ₹ {subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1600,7 +1600,7 @@ export default function CreateInvoicePage() {
 
                 {activeTaxType === 'igst' ? (
                   /* IGST */
-                  <div className="flex justify-between items-center text-slate-300">
+                  <div className="flex justify-between items-center text-gray-200">
                     <span>Integrated Tax (IGST @ {gstRate}%)</span>
                     <span className="font-mono font-semibold text-white">
                       ₹ {igst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1609,7 +1609,7 @@ export default function CreateInvoicePage() {
                 ) : (
                   <>
                     {/* CGST */}
-                    <div className="flex justify-between items-center text-slate-300">
+                    <div className="flex justify-between items-center text-gray-200">
                       <span>Central Tax (CGST @ {gstRate / 2}%)</span>
                       <span className="font-mono font-semibold text-white">
                         ₹ {cgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1617,7 +1617,7 @@ export default function CreateInvoicePage() {
                     </div>
 
                     {/* SGST */}
-                    <div className="flex justify-between items-center text-slate-300">
+                    <div className="flex justify-between items-center text-gray-200">
                       <span>State Tax (SGST @ {gstRate / 2}%)</span>
                       <span className="font-mono font-semibold text-white">
                         ₹ {sgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1627,15 +1627,15 @@ export default function CreateInvoicePage() {
                 )}
 
                 {/* Total Tax Amount */}
-                <div className="flex justify-between items-center text-[#5C7A99] pt-1 border-t border-white/10 text-[11px]">
+                <div className="flex justify-between items-center text-gray-300 pt-1 border-t border-white/10 text-[11px]">
                   <span>Total Tax Amount ({gstRate}%)</span>
-                  <span className="font-mono font-semibold text-slate-200">
+                  <span className="font-mono font-semibold text-gray-100">
                     ₹ {totalTax.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
 
                 {/* Round Off */}
-                <div className="flex justify-between items-center text-slate-400 text-[11px]">
+                <div className="flex justify-between items-center text-gray-300 text-[11px]">
                   <span>Round-off Adjustment</span>
                   <span className="font-mono">
                     {roundOff >= 0 ? '+' : ''}{roundOff.toFixed(2)}
@@ -1643,14 +1643,14 @@ export default function CreateInvoicePage() {
                 </div>
 
                 {/* Grand Total */}
-                <div className="pt-3 border-t-2 border-[#F2A104] flex justify-between items-end">
+                <div className="pt-3 border-t-2 border-[var(--primary)] flex justify-between items-end">
                   <div>
-                    <span className="block text-[10px] uppercase tracking-wider font-bold text-[#F2A104]">
+                    <span className="block text-[10px] uppercase tracking-wider font-bold text-[var(--primary)]">
                       Grand Total (INR)
                     </span>
-                    <span className="text-[10px] text-slate-400">Inclusive of all GST taxes</span>
+                    <span className="text-[10px] text-gray-300">Inclusive of all GST taxes</span>
                   </div>
-                  <div className="text-2xl font-extrabold font-mono text-[#F2A104] font-heading">
+                  <div className="text-2xl font-extrabold font-mono text-[var(--primary)] font-heading">
                     ₹ {grandTotal.toLocaleString('en-IN')}
                   </div>
                 </div>
@@ -1662,12 +1662,12 @@ export default function CreateInvoicePage() {
         </div>
 
         {/* SECTION 7: Declaration & Signature Block */}
-        <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80">
+        <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)]">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
             
             {/* Declaration Terms */}
-            <div className="text-[11px] text-[#5C7A99] space-y-1.5 border-l-2 border-[#5C7A99] pl-3 py-1">
-              <h4 className="font-bold text-[#36454F] text-xs uppercase tracking-wider">
+            <div className="text-[11px] text-[var(--text-muted)] space-y-1.5 border-l-2 border-[var(--border)] pl-3 py-1">
+              <h4 className="font-bold text-[var(--text)] text-xs uppercase tracking-wider">
                 Declaration & Terms:
               </h4>
               <p>1. We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</p>
@@ -1677,22 +1677,22 @@ export default function CreateInvoicePage() {
             </div>
 
             {/* Signature Block (Bottom-Right Bordered Box) */}
-            <div className="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-[#F4F5F6]/60 text-center space-y-3 md:w-80 md:ml-auto">
-              <div className="text-xs font-bold text-[#36454F] uppercase tracking-wider">
+            <div className="border-2 border-dashed border-[var(--border)] rounded-xl p-4 bg-[var(--hover)] text-center space-y-3 md:w-80 md:ml-auto">
+              <div className="text-xs font-bold text-[var(--text)] uppercase tracking-wider">
                 For KRISHNA ENGINEERING
               </div>
 
               {/* Scanned Stamp/Signature Placeholder Image Area */}
-              <div className="h-20 bg-white rounded-lg border border-slate-200 flex flex-col items-center justify-center relative overflow-hidden group">
-                <div className="w-12 h-12 rounded-full border-2 border-[#5C7A99]/40 flex items-center justify-center text-[#5C7A99] rotate-[-12deg] opacity-70">
+              <div className="h-20 bg-[var(--card-bg)] rounded-lg border border-[var(--border)] flex flex-col items-center justify-center relative overflow-hidden group">
+                <div className="w-12 h-12 rounded-full border-2 border-[var(--border)]/40 flex items-center justify-center text-[var(--text-muted)] rotate-[-12deg] opacity-70">
                   <div className="text-[8px] font-bold text-center leading-tight">
                     KRISHNA<br />ENGG<br />STAMP
                   </div>
                 </div>
-                <span className="text-[9px] text-slate-400 font-mono mt-1">Digital Stamp & Sign</span>
+                <span className="text-[9px] text-[var(--text-muted)] font-mono mt-1">Digital Stamp & Sign</span>
               </div>
 
-              <div className="text-[11px] font-bold text-[#5C7A99] border-t border-slate-200 pt-1">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] border-t border-[var(--border)] pt-1">
                 Authorised Signatory
               </div>
             </div>
@@ -1701,17 +1701,17 @@ export default function CreateInvoicePage() {
         </section>
 
         {/* SECTION 8: Bottom Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4 border-t border-slate-200 print:hidden">
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4 border-t border-[var(--border)] print:hidden">
           
           <button
             type="button"
             onClick={handleSaveDraft}
             disabled={isSaving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-xl border-2 border-[#5C7A99] text-[#5C7A99] hover:bg-[#5C7A99] hover:text-white font-bold text-xs transition-all duration-200 cursor-pointer shadow-2xs disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-xl border-2 border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--navbar-bg)] hover:text-white font-bold text-xs transition-all duration-200 cursor-pointer shadow-2xs disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isSaving ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#5C7A99]" />
+                <Loader2 className="w-4 h-4 animate-spin text-[var(--text-muted)]" />
                 <span>{id ? 'Updating...' : 'Saving...'}</span>
               </>
             ) : (
@@ -1726,11 +1726,11 @@ export default function CreateInvoicePage() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={isSaving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 min-h-[44px] rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] font-extrabold text-xs shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 min-h-[44px] rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[#111827] font-extrabold text-xs shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isSaving ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#36454F]" />
+                <Loader2 className="w-4 h-4 animate-spin text-[var(--text)]" />
                 <span>Saving & Downloading...</span>
               </>
             ) : (
@@ -1746,8 +1746,8 @@ export default function CreateInvoicePage() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-4 mt-auto print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-[#5C7A99]">
+      <footer className="bg-[var(--card-bg)] border-t border-[var(--border)] py-4 mt-auto print:hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-[var(--text-muted)]">
           © {new Date().getFullYear()} Krishna Engineering · Tax Invoice Generator Compliant with GST Act 2017
         </div>
       </footer>

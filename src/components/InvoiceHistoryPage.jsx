@@ -351,7 +351,7 @@ export default function InvoiceHistoryPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: 'easeInOut' }}
-      className="min-h-screen bg-[#F4F5F6] text-[#36454F] flex flex-col font-sans overflow-x-hidden"
+      className="min-h-screen bg-[var(--page-bg)] text-[var(--text)] flex flex-col font-sans overflow-x-hidden"
     >
       
       {/* Responsive Top Navbar */}
@@ -388,12 +388,12 @@ export default function InvoiceHistoryPage() {
 
         {/* Error Alert Banner */}
         {error && (
-          <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl text-xs text-rose-800 font-medium flex items-center justify-between">
+          <div className="bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800/70 p-4 rounded-xl text-xs text-rose-800 dark:text-rose-200 font-medium flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600" />
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               <span>{error}</span>
             </div>
-            <button onClick={fetchInvoices} className="text-rose-700 underline font-bold">
+            <button onClick={fetchInvoices} className="text-rose-700 dark:text-rose-300 underline font-bold">
               Retry
             </button>
           </div>
@@ -402,10 +402,10 @@ export default function InvoiceHistoryPage() {
         {/* Page Header: Title + Export to Tally Button */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#36454F] font-heading">
+            <h2 className="text-2xl font-bold text-[var(--text)] font-heading">
               Invoice History
             </h2>
-            <p className="text-xs text-[#5C7A99] mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Browse, search, edit, and export generated GST invoices from Supabase
             </p>
           </div>
@@ -414,16 +414,16 @@ export default function InvoiceHistoryPage() {
           <button
             onClick={handleExportTally}
             disabled={isExporting || isLoading}
-            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#5C7A99] hover:bg-[#4a637d] text-white font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--navbar-bg)] hover:bg-gray-600 text-white font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50"
           >
             {isExporting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#F2A104]" />
+                <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" />
                 <span>Exporting...</span>
               </>
             ) : (
               <>
-                <FileSpreadsheet className="w-4 h-4 text-[#F2A104]" />
+                <FileSpreadsheet className="w-4 h-4 text-[var(--primary)]" />
                 <span>Export to Tally</span>
               </>
             )}
@@ -431,12 +431,12 @@ export default function InvoiceHistoryPage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+        <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-xs border border-[var(--border)] space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
             
             {/* Search Input (lg:col-span-5) */}
             <div className="lg:col-span-5 relative">
-              <Search className="w-4 h-4 text-[#5C7A99] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search by Invoice No. or Buyer Name..."
@@ -445,13 +445,13 @@ export default function InvoiceHistoryPage() {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#F4F5F6] border border-slate-200 rounded-xl text-xs text-[#36454F] placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C7A99]"
+                className="w-full pl-10 pr-4 py-2.5 bg-[var(--hover)] border border-[var(--border)] rounded-xl text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:bg-[var(--card-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
               />
             </div>
 
             {/* Date-Range Picker (lg:col-span-4) */}
-            <div className="lg:col-span-4 flex items-center gap-2 bg-[#F4F5F6] p-1 rounded-xl border border-slate-200">
-              <div className="flex items-center gap-1.5 pl-2 text-[#5C7A99] font-medium text-[11px]">
+            <div className="lg:col-span-4 flex items-center gap-2 bg-[var(--hover)] p-1 rounded-xl border border-[var(--border)]">
+              <div className="flex items-center gap-1.5 pl-2 text-[var(--text-muted)] font-medium text-[11px]">
                 <Calendar className="w-3.5 h-3.5" />
                 <span className="hidden xl:inline">Range:</span>
               </div>
@@ -462,10 +462,10 @@ export default function InvoiceHistoryPage() {
                   setStartDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-[#36454F] focus:outline-none focus:ring-1 focus:ring-[#5C7A99]"
+                className="w-full px-2 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
                 title="Start Date"
               />
-              <span className="text-slate-400 font-bold">-</span>
+              <span className="text-[var(--text-muted)] font-bold">-</span>
               <input
                 type="date"
                 value={endDate}
@@ -473,22 +473,22 @@ export default function InvoiceHistoryPage() {
                   setEndDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-[#36454F] focus:outline-none focus:ring-1 focus:ring-[#5C7A99]"
+                className="w-full px-2 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
                 title="End Date"
               />
             </div>
 
             {/* Status Filter Dropdown (lg:col-span-3) */}
-            <div className="lg:col-span-3 flex items-center gap-2 bg-[#F4F5F6] px-3 py-1 rounded-xl border border-slate-200">
-              <Filter className="w-4 h-4 text-[#5C7A99]" />
-              <span className="text-xs font-semibold text-[#5C7A99]">Status:</span>
+            <div className="lg:col-span-3 flex items-center gap-2 bg-[var(--hover)] px-3 py-1 rounded-xl border border-[var(--border)]">
+              <Filter className="w-4 h-4 text-[var(--text-muted)]" />
+              <span className="text-xs font-semibold text-[var(--text-muted)]">Status:</span>
               <select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full py-1.5 px-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-[#36454F] focus:outline-none focus:ring-1 focus:ring-[#5C7A99] cursor-pointer"
+                className="w-full py-1.5 px-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-xs font-semibold text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
               >
                 <option value="All">All Statuses</option>
                 <option value="Paid">Paid</option>
@@ -503,15 +503,15 @@ export default function InvoiceHistoryPage() {
         <div className="block md:hidden space-y-3">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 animate-pulse space-y-3">
+              <div key={idx} className="bg-[var(--card-bg)] p-4 rounded-2xl shadow-xs border border-[var(--border)] animate-pulse space-y-3">
                 <div className="flex justify-between items-center">
-                  <div className="h-4 bg-slate-200 rounded w-24"></div>
-                  <div className="h-5 bg-slate-200 rounded-full w-16"></div>
+                  <div className="h-4 bg-[var(--border)] rounded w-24"></div>
+                  <div className="h-5 bg-[var(--border)] rounded-full w-16"></div>
                 </div>
-                <div className="h-4 bg-slate-200 rounded w-36"></div>
-                <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-                  <div className="h-4 bg-slate-200 rounded w-20"></div>
-                  <div className="h-8 bg-slate-200 rounded w-24"></div>
+                <div className="h-4 bg-[var(--border)] rounded w-36"></div>
+                <div className="flex justify-between items-center pt-2 border-t border-[var(--border)]">
+                  <div className="h-4 bg-[var(--border)] rounded w-20"></div>
+                  <div className="h-8 bg-[var(--border)] rounded w-24"></div>
                 </div>
               </div>
             ))
@@ -528,14 +528,14 @@ export default function InvoiceHistoryPage() {
               const isPaid = statusVal.toLowerCase() === 'paid';
 
               return (
-                <div key={inv.id || invNo} className="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 space-y-3">
+                <div key={inv.id || invNo} className="bg-[var(--card-bg)] p-4 rounded-2xl shadow-xs border border-[var(--border)] space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold font-mono text-xs text-[#36454F]">#{invNo}</span>
+                    <span className="font-bold font-mono text-xs text-[var(--text)]">#{invNo}</span>
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                         isPaid
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-800 dark:text-[#4ADE80] border-emerald-200 dark:border-emerald-800/70'
+                          : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-amber-700/60'
                       }`}
                     >
                       <span
@@ -548,24 +548,24 @@ export default function InvoiceHistoryPage() {
                   </div>
 
                   <div>
-                    <h4 className="font-bold text-xs text-slate-800 truncate" title={buyerName}>{buyerName}</h4>
-                    <div className="flex items-center justify-between text-[11px] text-[#5C7A99] mt-1">
+                    <h4 className="font-bold text-xs text-[var(--text)] truncate" title={buyerName}>{buyerName}</h4>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] mt-1">
                       <span>{formattedDate}</span>
-                      <span className="font-bold font-mono text-[#36454F] text-xs">₹ {amountVal.toLocaleString('en-IN')}</span>
+                      <span className="font-bold font-mono text-[var(--text)] text-xs">₹ {amountVal.toLocaleString('en-IN')}</span>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-[var(--border)]">
                     <button
                       onClick={() => navigate(`/invoice/${inv.id}`)}
-                      className="p-2 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                      className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                       title="View Invoice"
                     >
                       <Eye className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => navigate(`/invoice/${inv.id}/edit`)}
-                      className="p-2 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                      className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                       title="Edit Invoice"
                     >
                       <Pencil className="w-4 h-4" />
@@ -573,18 +573,18 @@ export default function InvoiceHistoryPage() {
                     <button
                       onClick={() => handleDuplicate(inv)}
                       disabled={duplicatingId === inv.id}
-                      className="p-2 text-[#5C7A99] hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                      className="p-2 text-[var(--text-muted)] hover:text-purple-600 dark:hover:text-purple-300 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/45 dark:bg-purple-950/45 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
                       title="Duplicate"
                     >
                       {duplicatingId === inv.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                        <Loader2 className="w-4 h-4 animate-spin text-purple-600 dark:text-purple-300" />
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
                     </button>
                     <button
                       onClick={() => handleReprint(inv)}
-                      className="p-2 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                      className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                       title="Reprint Invoice"
                     >
                       <Printer className="w-4 h-4" />
@@ -592,7 +592,7 @@ export default function InvoiceHistoryPage() {
                     <button
                       onClick={() => handleQuickSharePdf(inv, 'whatsapp')}
                       disabled={Boolean(sharingKey)}
-                      className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                      className="p-2 text-emerald-600 dark:text-[#4ADE80] hover:bg-emerald-50 dark:hover:bg-emerald-950/45 dark:bg-emerald-950/45 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
                       title="Share PDF via WhatsApp"
                     >
                       {sharingKey === `${inv.id}-whatsapp` ? (
@@ -604,7 +604,7 @@ export default function InvoiceHistoryPage() {
                     <button
                       onClick={() => handleQuickSharePdf(inv, 'email')}
                       disabled={Boolean(sharingKey)}
-                      className="p-2 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                      className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
                       title="Share PDF via Email"
                     >
                       {sharingKey === `${inv.id}-email` ? (
@@ -618,7 +618,7 @@ export default function InvoiceHistoryPage() {
                         setInvoiceToDelete(inv);
                         setDeleteError(null);
                       }}
-                      className="p-2 text-[#5C7A99] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                      className="p-2 text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-300 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/45 dark:bg-rose-950/45 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                       title="Delete Invoice"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -628,29 +628,29 @@ export default function InvoiceHistoryPage() {
               );
             })
           ) : (
-            <div className="bg-white p-8 rounded-2xl text-center text-xs text-[#5C7A99] border border-slate-200/80">
+            <div className="bg-[var(--card-bg)] p-8 rounded-2xl text-center text-xs text-[var(--text-muted)] border border-[var(--border)]">
               No invoices found.
             </div>
           )}
         </div>
 
         {/* Desktop Table Wrapper */}
-        <div className="hidden md:block bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden space-y-0">
+        <div className="hidden md:block bg-[var(--card-bg)] rounded-2xl shadow-xs border border-[var(--border)] overflow-hidden space-y-0">
           
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#36454F] text-white uppercase text-[10px] font-bold tracking-wider select-none">
+              <thead className="bg-[var(--table-header-bg)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase text-[10px] font-bold tracking-wider select-none">
                 <tr>
                   
                   {/* Invoice No Header */}
                   <th
                     onClick={() => handleSort('id')}
-                    className="px-5 py-4 cursor-pointer hover:bg-slate-700/60 transition-colors"
+                    className="px-5 py-4 cursor-pointer hover:bg-[var(--border)]/60 transition-colors"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>Invoice No.</span>
                       {sortField === 'id' || sortField === 'invoice_no' ? (
-                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[#F2A104]" /> : <ArrowDown className="w-3.5 h-3.5 text-[#F2A104]" />
+                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[var(--primary)]" /> : <ArrowDown className="w-3.5 h-3.5 text-[var(--primary)]" />
                       ) : (
                         <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
                       )}
@@ -660,12 +660,12 @@ export default function InvoiceHistoryPage() {
                   {/* Buyer Name Header */}
                   <th
                     onClick={() => handleSort('buyer')}
-                    className="px-5 py-4 cursor-pointer hover:bg-slate-700/60 transition-colors"
+                    className="px-5 py-4 cursor-pointer hover:bg-[var(--border)]/60 transition-colors"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>Buyer Name</span>
                       {sortField === 'buyer' ? (
-                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[#F2A104]" /> : <ArrowDown className="w-3.5 h-3.5 text-[#F2A104]" />
+                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[var(--primary)]" /> : <ArrowDown className="w-3.5 h-3.5 text-[var(--primary)]" />
                       ) : (
                         <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
                       )}
@@ -675,12 +675,12 @@ export default function InvoiceHistoryPage() {
                   {/* Date Header */}
                   <th
                     onClick={() => handleSort('date')}
-                    className="px-5 py-4 cursor-pointer hover:bg-slate-700/60 transition-colors"
+                    className="px-5 py-4 cursor-pointer hover:bg-[var(--border)]/60 transition-colors"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>Date</span>
                       {sortField === 'date' ? (
-                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[#F2A104]" /> : <ArrowDown className="w-3.5 h-3.5 text-[#F2A104]" />
+                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[var(--primary)]" /> : <ArrowDown className="w-3.5 h-3.5 text-[var(--primary)]" />
                       ) : (
                         <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
                       )}
@@ -690,12 +690,12 @@ export default function InvoiceHistoryPage() {
                   {/* Amount Header */}
                   <th
                     onClick={() => handleSort('amount')}
-                    className="px-5 py-4 cursor-pointer hover:bg-slate-700/60 transition-colors"
+                    className="px-5 py-4 cursor-pointer hover:bg-[var(--border)]/60 transition-colors"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>Amount</span>
                       {sortField === 'amount' ? (
-                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[#F2A104]" /> : <ArrowDown className="w-3.5 h-3.5 text-[#F2A104]" />
+                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[var(--primary)]" /> : <ArrowDown className="w-3.5 h-3.5 text-[var(--primary)]" />
                       ) : (
                         <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
                       )}
@@ -705,12 +705,12 @@ export default function InvoiceHistoryPage() {
                   {/* Status Header */}
                   <th
                     onClick={() => handleSort('status')}
-                    className="px-5 py-4 cursor-pointer hover:bg-slate-700/60 transition-colors"
+                    className="px-5 py-4 cursor-pointer hover:bg-[var(--border)]/60 transition-colors"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>Status</span>
                       {sortField === 'status' ? (
-                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[#F2A104]" /> : <ArrowDown className="w-3.5 h-3.5 text-[#F2A104]" />
+                        sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-[var(--primary)]" /> : <ArrowDown className="w-3.5 h-3.5 text-[var(--primary)]" />
                       ) : (
                         <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
                       )}
@@ -724,17 +724,17 @@ export default function InvoiceHistoryPage() {
 
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-[var(--border)] bg-[var(--card-bg)]">
                 {isLoading ? (
                   // Skeleton Loading Rows
                   Array.from({ length: 5 }).map((_, idx) => (
                     <tr key={idx} className="animate-pulse">
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-24"></div></td>
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-48"></div></td>
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-20"></div></td>
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-24"></div></td>
-                      <td className="px-5 py-4"><div className="h-5 bg-slate-200 rounded-full w-16"></div></td>
-                      <td className="px-5 py-4 text-right"><div className="h-4 bg-slate-200 rounded w-16 ml-auto"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-24"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-48"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-20"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-24"></div></td>
+                      <td className="px-5 py-4"><div className="h-5 bg-[var(--border)] rounded-full w-16"></div></td>
+                      <td className="px-5 py-4 text-right"><div className="h-4 bg-[var(--border)] rounded w-16 ml-auto"></div></td>
                     </tr>
                   ))
                 ) : paginatedInvoices.length > 0 ? (
@@ -750,25 +750,25 @@ export default function InvoiceHistoryPage() {
                     const isPaid = statusVal.toLowerCase() === 'paid';
 
                     return (
-                      <tr key={inv.id || invNo} className="hover:bg-[#F4F5F6]/70 transition-colors">
+                      <tr key={inv.id || invNo} className="even:bg-[var(--zebra-bg)] hover:bg-[var(--hover)] transition-colors">
                         
                         {/* Invoice No */}
-                        <td className="px-5 py-4 font-bold font-mono text-[#36454F]">
+                        <td className="px-5 py-4 font-bold font-mono text-[var(--text)]">
                           {invNo}
                         </td>
 
                         {/* Buyer Name */}
-                        <td className="px-5 py-4 font-semibold text-slate-800">
+                        <td className="px-5 py-4 font-semibold text-[var(--text)]">
                           {buyerName}
                         </td>
 
                         {/* Date */}
-                        <td className="px-5 py-4 text-[#5C7A99]">
+                        <td className="px-5 py-4 text-[var(--text-muted)]">
                           {formattedDate}
                         </td>
 
                         {/* Amount */}
-                        <td className="px-5 py-4 font-bold font-mono text-[#36454F]">
+                        <td className="px-5 py-4 font-bold font-mono text-[var(--text)]">
                           ₹ {amountVal.toLocaleString('en-IN')}
                         </td>
 
@@ -777,8 +777,8 @@ export default function InvoiceHistoryPage() {
                           <span
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${
                               isPaid
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-800 dark:text-[#4ADE80] border-emerald-200 dark:border-emerald-800/70'
+                                : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-amber-700/60'
                             }`}
                           >
                             <span
@@ -797,7 +797,7 @@ export default function InvoiceHistoryPage() {
                             {/* View (Eye icon) -> /invoice/:id */}
                             <button
                               onClick={() => navigate(`/invoice/${inv.id}`)}
-                              className="p-1.5 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer"
                               title="View Invoice"
                             >
                               <Eye className="w-4 h-4" />
@@ -806,7 +806,7 @@ export default function InvoiceHistoryPage() {
                             {/* Edit (Pencil icon) -> /invoice/:id/edit */}
                             <button
                               onClick={() => navigate(`/invoice/${inv.id}/edit`)}
-                              className="p-1.5 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer"
                               title="Edit Invoice"
                             >
                               <Pencil className="w-4 h-4" />
@@ -816,11 +816,11 @@ export default function InvoiceHistoryPage() {
                             <button
                               onClick={() => handleDuplicate(inv)}
                               disabled={duplicatingId === inv.id}
-                              className="p-1.5 text-[#5C7A99] hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                              className="p-1.5 text-[var(--text-muted)] hover:text-purple-600 dark:hover:text-purple-300 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/45 dark:bg-purple-950/45 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                               title="Duplicate"
                             >
                               {duplicatingId === inv.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                                <Loader2 className="w-4 h-4 animate-spin text-purple-600 dark:text-purple-300" />
                               ) : (
                                 <Copy className="w-4 h-4" />
                               )}
@@ -829,7 +829,7 @@ export default function InvoiceHistoryPage() {
                              {/* Reprint (Printer icon) */}
                             <button
                               onClick={() => handleReprint(inv)}
-                              className="p-1.5 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer"
                               title="Reprint Invoice"
                             >
                               <Printer className="w-4 h-4" />
@@ -839,7 +839,7 @@ export default function InvoiceHistoryPage() {
                             <button
                               onClick={() => handleQuickSharePdf(inv, 'whatsapp')}
                               disabled={Boolean(sharingKey)}
-                              className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                              className="p-1.5 text-emerald-600 dark:text-[#4ADE80] hover:bg-emerald-50 dark:hover:bg-emerald-950/45 dark:bg-emerald-950/45 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                               title="Share PDF via WhatsApp"
                             >
                               {sharingKey === `${inv.id}-whatsapp` ? (
@@ -853,7 +853,7 @@ export default function InvoiceHistoryPage() {
                             <button
                               onClick={() => handleQuickSharePdf(inv, 'email')}
                               disabled={Boolean(sharingKey)}
-                              className="p-1.5 text-sky-600 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                              className="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                               title="Share PDF via Email"
                             >
                               {sharingKey === `${inv.id}-email` ? (
@@ -869,7 +869,7 @@ export default function InvoiceHistoryPage() {
                                 setInvoiceToDelete(inv);
                                 setDeleteError(null);
                               }}
-                              className="p-1.5 text-[#5C7A99] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-300 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/45 dark:bg-rose-950/45 rounded-lg transition-colors cursor-pointer"
                               title="Delete Invoice"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -883,11 +883,11 @@ export default function InvoiceHistoryPage() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-[#5C7A99]">
+                    <td colSpan={6} className="px-5 py-12 text-center text-[var(--text-muted)]">
                       <div className="max-w-sm mx-auto space-y-2">
-                        <FileText className="w-8 h-8 text-slate-300 mx-auto" />
-                        <h4 className="text-sm font-bold text-[#36454F]">No invoices found</h4>
-                        <p className="text-xs text-slate-400">
+                        <FileText className="w-8 h-8 text-[var(--text-muted)] mx-auto" />
+                        <h4 className="text-sm font-bold text-[var(--text)]">No invoices found</h4>
+                        <p className="text-xs text-[var(--text-muted)]">
                           Try adjusting your search query, status filter, or date range.
                         </p>
                       </div>
@@ -900,13 +900,13 @@ export default function InvoiceHistoryPage() {
         </div>
 
         {/* Pagination Controls Footer (Accessible on both Mobile and Desktop) */}
-        <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 p-4 text-xs">
-          <div className="text-[#5C7A99] font-medium text-center sm:text-left">
-            Showing <span className="font-bold text-[#36454F]">
+        <div className="bg-[var(--card-bg)] rounded-2xl shadow-xs border border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 p-4 text-xs">
+          <div className="text-[var(--text-muted)] font-medium text-center sm:text-left">
+            Showing <span className="font-bold text-[var(--text)]">
               {filteredAndSortedInvoices.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}
-            </span> to <span className="font-bold text-[#36454F]">
+            </span> to <span className="font-bold text-[var(--text)]">
               {Math.min(currentPage * itemsPerPage, filteredAndSortedInvoices.length)}
-            </span> of <span className="font-bold text-[#36454F]">{filteredAndSortedInvoices.length}</span> entries
+            </span> of <span className="font-bold text-[var(--text)]">{filteredAndSortedInvoices.length}</span> entries
           </div>
 
           {/* Pagination Navigation */}
@@ -916,8 +916,8 @@ export default function InvoiceHistoryPage() {
               disabled={currentPage === 1}
               className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border transition-colors min-h-[44px] ${
                 currentPage === 1
-                  ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                  : 'bg-white text-[#36454F] border-slate-200 hover:bg-slate-50 cursor-pointer'
+                  ? 'bg-[var(--hover)] text-[var(--text-muted)] border-[var(--border)] cursor-not-allowed'
+                  : 'bg-[var(--card-bg)] text-[var(--text)] border-[var(--border)] hover:bg-[var(--hover)] cursor-pointer'
               }`}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -931,8 +931,8 @@ export default function InvoiceHistoryPage() {
                 onClick={() => setCurrentPage(page)}
                 className={`min-w-[44px] min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${
                   currentPage === page
-                    ? 'bg-[#36454F] text-[#F2A104]'
-                    : 'bg-white text-[#36454F] border border-slate-200 hover:bg-slate-100'
+                    ? 'bg-[var(--navbar-bg)] text-[var(--primary)]'
+                    : 'bg-[var(--card-bg)] text-[var(--text)] border border-[var(--border)] hover:bg-[var(--hover)]'
                 }`}
               >
                 {page}
@@ -944,8 +944,8 @@ export default function InvoiceHistoryPage() {
               disabled={currentPage === totalPages || totalPages === 0}
               className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border transition-colors min-h-[44px] ${
                 currentPage === totalPages || totalPages === 0
-                  ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                  : 'bg-white text-[#36454F] border-slate-200 hover:bg-slate-50 cursor-pointer'
+                  ? 'bg-[var(--hover)] text-[var(--text-muted)] border-[var(--border)] cursor-not-allowed'
+                  : 'bg-[var(--card-bg)] text-[var(--text)] border-[var(--border)] hover:bg-[var(--hover)] cursor-pointer'
               }`}
             >
               <span>Next</span>
@@ -963,35 +963,35 @@ export default function InvoiceHistoryPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#36454F]/50 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[var(--navbar-bg)]/50 backdrop-blur-xs flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2 }}
-              className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full space-y-4"
+              className="bg-[var(--card-bg)] rounded-2xl shadow-2xl border border-[var(--border)] p-6 max-w-md w-full space-y-4"
             >
               
-              <div className="flex items-center gap-3 text-rose-600">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-6 h-6 text-rose-600" />
+              <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/45 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-6 h-6 text-rose-600 dark:text-rose-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-[#36454F] font-heading">Delete Invoice</h3>
-                  <p className="text-xs text-[#5C7A99]">This action cannot be undone.</p>
+                  <h3 className="text-lg font-bold text-[var(--text)] font-heading">Delete Invoice</h3>
+                  <p className="text-xs text-[var(--text-muted)]">This action cannot be undone.</p>
                 </div>
               </div>
 
               {deleteError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-xl">
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold rounded-xl">
                   {deleteError}
                 </div>
               )}
 
-              <p className="text-xs text-[#36454F] leading-relaxed">
+              <p className="text-xs text-[var(--text)] leading-relaxed">
                 Are you sure you want to delete Invoice{' '}
-                <span className="font-bold font-mono text-[#36454F]">
+                <span className="font-bold font-mono text-[var(--text)]">
                   #{invoiceToDelete.invoice_no || invoiceToDelete.id}
                 </span>
                 ? This will permanently remove the invoice and all associated line items.
@@ -1002,7 +1002,7 @@ export default function InvoiceHistoryPage() {
                   type="button"
                   disabled={isDeleting}
                   onClick={() => setInvoiceToDelete(null)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-[#36454F] text-xs font-bold rounded-xl transition-all duration-150 active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 bg-[var(--hover)] hover:bg-[var(--border)] text-[var(--text)] text-xs font-bold rounded-xl transition-all duration-150 active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1032,8 +1032,8 @@ export default function InvoiceHistoryPage() {
       </AnimatePresence>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-4 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-[#5C7A99]">
+      <footer className="bg-[var(--card-bg)] border-t border-[var(--border)] py-4 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-[var(--text-muted)]">
           © {new Date().getFullYear()} Krishna Engineering · GST Invoice Management System
         </div>
       </footer>

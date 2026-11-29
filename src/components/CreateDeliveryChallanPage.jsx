@@ -568,15 +568,15 @@ export default function CreateDeliveryChallanPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] flex flex-col items-center justify-center p-6 text-[#36454F]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#F2A104] mb-3" />
-        <span className="text-xs font-semibold text-[#5C7A99]">Loading Delivery Challan...</span>
+      <div className="min-h-screen bg-[var(--page-bg)] flex flex-col items-center justify-center p-6 text-[var(--text)]">
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--primary)] mb-3" />
+        <span className="text-xs font-semibold text-[var(--text-muted)]">Loading Delivery Challan...</span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F5F6] flex flex-col font-sans text-[#36454F] overflow-x-hidden">
+    <div className="min-h-screen bg-[var(--page-bg)] flex flex-col font-sans text-[var(--text)] overflow-x-hidden">
       <Navbar activeTab="challans" />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -586,20 +586,20 @@ export default function CreateDeliveryChallanPage() {
           <div className="flex items-center gap-3">
             <Link
               to="/challans"
-              className="p-2.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-slate-200 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-50 transition-colors shadow-xs"
+              className="p-2.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-[var(--card-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] transition-colors shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight text-[#36454F] font-heading">
+                <h1 className="text-2xl font-bold tracking-tight text-[var(--text)] font-heading">
                   {id ? 'Edit Delivery Challan' : 'Create Delivery Challan'}
                 </h1>
-                <span className="px-2 py-0.5 rounded-md bg-amber-50 text-[#F2A104] text-[10px] font-bold border border-amber-200 uppercase">
+                <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15 text-[var(--primary)] text-[10px] font-bold border border-amber-200 dark:border-amber-700/60 uppercase">
                   Non-Tax Dispatch
                 </span>
               </div>
-              <p className="text-xs text-[#5C7A99] font-medium">
+              <p className="text-xs text-[var(--text-muted)] font-medium">
                 For Job Work, returnable material, or advance dispatch before final billing
               </p>
             </div>
@@ -610,9 +610,9 @@ export default function CreateDeliveryChallanPage() {
               type="button"
               onClick={() => handleSaveChallan(false)}
               disabled={isSaving}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#36454F] hover:bg-[#2c3840] text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-70"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--navbar-bg)] hover:bg-gray-600 text-[var(--navbar-text)] text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-70"
             >
-              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 text-[#F2A104]" />}
+              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 text-[var(--primary)]" />}
               <span>Save Challan</span>
             </button>
 
@@ -620,7 +620,7 @@ export default function CreateDeliveryChallanPage() {
               type="button"
               onClick={() => handleSaveChallan(true)}
               disabled={isSaving}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-70"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[#111827] text-xs font-bold transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-70"
             >
               {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
               <span>Save & Preview</span>
@@ -630,8 +630,8 @@ export default function CreateDeliveryChallanPage() {
 
         {/* Duplicate Banner */}
         {duplicateSourceNo && (
-          <div className="bg-purple-50 border border-purple-200 p-3.5 rounded-xl shadow-xs flex items-center gap-2.5 text-xs text-purple-900 font-semibold">
-            <Copy className="w-4 h-4 text-purple-600 shrink-0" />
+          <div className="bg-purple-50 dark:bg-purple-950/45 border border-purple-200 dark:border-purple-700/60 p-3.5 rounded-xl shadow-xs flex items-center gap-2.5 text-xs text-purple-900 dark:text-purple-200 font-semibold">
+            <Copy className="w-4 h-4 text-purple-600 dark:text-purple-300 shrink-0" />
             <span>Duplicated from Delivery Challan <strong>{duplicateSourceNo}</strong>. Review and save.</span>
           </div>
         )}
@@ -643,9 +643,9 @@ export default function CreateDeliveryChallanPage() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-900 flex items-center gap-2"
+              className="p-3 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-700/60 rounded-xl text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-2"
             >
-              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-amber-600 dark:text-[#FBBF24] shrink-0" />
               <span>{validationError}</span>
             </motion.div>
           )}
@@ -655,9 +655,9 @@ export default function CreateDeliveryChallanPage() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-900 flex items-center gap-2"
+              className="p-3 bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800/70 rounded-xl text-xs font-semibold text-rose-900 dark:text-rose-200 flex items-center gap-2"
             >
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{saveError}</span>
             </motion.div>
           )}
@@ -667,9 +667,9 @@ export default function CreateDeliveryChallanPage() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-900 flex items-center gap-2"
+              className="p-3 bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200 dark:border-emerald-800/70 rounded-xl text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex items-center gap-2"
             >
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#4ADE80] shrink-0" />
               <span>Delivery Challan saved successfully!</span>
             </motion.div>
           )}
@@ -679,45 +679,45 @@ export default function CreateDeliveryChallanPage() {
         <div className="space-y-6">
 
           {/* SECTION 1: Challan Meta & Dispatch Purpose */}
-          <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-            <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-100">
-              <FileText className="w-4 h-4 text-[#F2A104]" /> 1. Challan & Dispatch Purpose
+          <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+            <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+              <FileText className="w-4 h-4 text-[var(--primary)]" /> 1. Challan & Dispatch Purpose
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
-                  Challan No. <span className="text-rose-500">*</span>
+                <label className="block font-semibold text-[var(--text)] mb-1">
+                  Challan No. <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
                   value={challanNo}
                   onChange={(e) => setChallanNo(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono font-bold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-mono font-bold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   placeholder="e.g. DC-1(2026-27)"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
-                  Challan Date <span className="text-rose-500">*</span>
+                <label className="block font-semibold text-[var(--text)] mb-1">
+                  Challan Date <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <input
                   type="date"
                   value={challanDate}
                   onChange={(e) => setChallanDate(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-semibold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-semibold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
-                  Purpose of Dispatch <span className="text-rose-500">*</span>
+                <label className="block font-semibold text-[var(--text)] mb-1">
+                  Purpose of Dispatch <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <select
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-semibold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-semibold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none cursor-pointer"
                 >
                   <option value="Job Work">Job Work</option>
                   <option value="Returnable">Returnable</option>
@@ -728,13 +728,13 @@ export default function CreateDeliveryChallanPage() {
               </div>
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">
+                <label className="block font-semibold text-[var(--text)] mb-1">
                   Delivery Status
                 </label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-semibold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-semibold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none cursor-pointer"
                 >
                   <option value="pending">Pending</option>
                   <option value="delivered">Delivered</option>
@@ -748,10 +748,10 @@ export default function CreateDeliveryChallanPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             {/* Consignee / Buyer Details */}
-            <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-                  <UserCheck className="w-4 h-4 text-[#F2A104]" /> 2. Consignee / Buyer Details
+            <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                  <UserCheck className="w-4 h-4 text-[var(--primary)]" /> 2. Consignee / Buyer Details
                 </h3>
               </div>
 
@@ -777,7 +777,7 @@ export default function CreateDeliveryChallanPage() {
                 />
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
+                  <label className="block font-semibold text-[var(--text)] mb-1">
                     Delivery Address
                   </label>
                   <textarea
@@ -785,13 +785,13 @@ export default function CreateDeliveryChallanPage() {
                     placeholder="Enter site / delivery address"
                     value={buyerAddress}
                     onChange={(e) => setBuyerAddress(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-[#36454F] mb-1">
+                    <label className="block font-semibold text-[var(--text)] mb-1">
                       GSTIN / UIN
                     </label>
                     <input
@@ -800,12 +800,12 @@ export default function CreateDeliveryChallanPage() {
                       placeholder="e.g. 33AIRPA0104B1ZN"
                       value={buyerGstin}
                       onChange={(e) => setBuyerGstin(e.target.value.toUpperCase())}
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none uppercase"
+                      className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-mono text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none uppercase"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-[#36454F] mb-1">
+                    <label className="block font-semibold text-[var(--text)] mb-1">
                       Buyer Phone
                     </label>
                     <input
@@ -813,14 +813,14 @@ export default function CreateDeliveryChallanPage() {
                       placeholder="e.g. 98422 12345"
                       value={buyerPhone}
                       onChange={(e) => setBuyerPhone(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                      className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-[#36454F] mb-1">
+                    <label className="block font-semibold text-[var(--text)] mb-1">
                       Buyer Email
                     </label>
                     <input
@@ -828,12 +828,12 @@ export default function CreateDeliveryChallanPage() {
                       placeholder="buyer@company.com"
                       value={buyerEmail}
                       onChange={(e) => setBuyerEmail(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                      className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-[#36454F] mb-1">
+                    <label className="block font-semibold text-[var(--text)] mb-1">
                       Buyer Order No.
                     </label>
                     <input
@@ -841,7 +841,7 @@ export default function CreateDeliveryChallanPage() {
                       placeholder="e.g. PO-7718"
                       value={buyerOrderNo}
                       onChange={(e) => setBuyerOrderNo(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                      className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -849,28 +849,28 @@ export default function CreateDeliveryChallanPage() {
             </section>
 
             {/* Transport & Dispatch Details */}
-            <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-              <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-100">
-                <Truck className="w-4 h-4 text-[#F2A104]" /> 3. Transport & Vehicle Details
+            <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+              <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+                <Truck className="w-4 h-4 text-[var(--primary)]" /> 3. Transport & Vehicle Details
               </h3>
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">
-                    Vehicle Number <span className="text-[#F2A104] font-bold">(Key for Challans)</span>
+                  <label className="block font-semibold text-[var(--text)] mb-1">
+                    Vehicle Number <span className="text-[var(--primary)] font-bold">(Key for Challans)</span>
                   </label>
                   <input
                     type="text"
                     placeholder="e.g. TN 38 CD 1234 / Temp Reg"
                     value={vehicleNo}
                     onChange={(e) => setVehicleNo(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono font-bold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-mono font-bold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-[#36454F] mb-1">
+                    <label className="block font-semibold text-[var(--text)] mb-1">
                       Dispatched Through
                     </label>
                     <input
@@ -878,12 +878,12 @@ export default function CreateDeliveryChallanPage() {
                       placeholder="e.g. ROAD / Transport Name"
                       value={dispatchThrough}
                       onChange={(e) => setDispatchThrough(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                      className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-[#36454F] mb-1">
+                    <label className="block font-semibold text-[var(--text)] mb-1">
                       Destination
                     </label>
                     <input
@@ -891,13 +891,13 @@ export default function CreateDeliveryChallanPage() {
                       placeholder="e.g. COIMBATORE"
                       value={destination}
                       onChange={(e) => setDestination(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                      className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600 leading-relaxed">
-                  <span className="font-bold text-[#36454F] block mb-0.5">GST Rule 55 Delivery Challan:</span>
+                <div className="p-3 bg-[var(--hover)] border border-[var(--border)] rounded-xl text-[11px] text-[var(--text-muted)] leading-relaxed">
+                  <span className="font-bold text-[var(--text)] block mb-0.5">GST Rule 55 Delivery Challan:</span>
                   Dispatches without tax are valid for Job Work, goods sent on approval, demonstration, or internal transport.
                 </div>
               </div>
@@ -906,22 +906,22 @@ export default function CreateDeliveryChallanPage() {
           </div>
 
           {/* SECTION 4: Line Items Table (Without Rate, Disc%, Amount) */}
-          <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-                  <Boxes className="w-4 h-4 text-[#F2A104]" /> 4. Dispatched Line Items
+                <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                  <Boxes className="w-4 h-4 text-[var(--primary)]" /> 4. Dispatched Line Items
                 </h3>
-                <span className="text-[10px] text-slate-400 font-semibold">(Quantity only, no pricing/tax)</span>
+                <span className="text-[10px] text-[var(--text-muted)] font-semibold">(Quantity only, no pricing/tax)</span>
               </div>
-              <span className="text-[11px] text-[#5C7A99] font-bold">
+              <span className="text-[11px] text-[var(--text-muted)] font-bold">
                 {items.length} {items.length === 1 ? 'item' : 'items'}
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
               <table className="w-full min-w-[700px] text-left text-xs">
-                <thead className="bg-[#36454F] text-white uppercase text-[10px] font-bold tracking-wider">
+                <thead className="bg-[var(--table-header-bg)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="px-3 py-3 text-center w-12">#</th>
                     <th className="px-4 py-3 min-w-[260px]">Description of Goods</th>
@@ -932,7 +932,7 @@ export default function CreateDeliveryChallanPage() {
                     <th className="px-3 py-3 text-center w-12">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
+                <tbody className="divide-y divide-[var(--border)] bg-[var(--card-bg)]">
                   <AnimatePresence initial={false}>
                     {items.map((item, index) => (
                       <motion.tr
@@ -941,10 +941,10 @@ export default function CreateDeliveryChallanPage() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, x: -16 }}
                         transition={{ duration: 0.15 }}
-                        className="hover:bg-slate-50/50"
+                        className="hover:bg-[var(--hover)]/50"
                       >
                         {/* Sl No */}
-                        <td className="px-3 py-3 text-center font-bold text-[#5C7A99]">
+                        <td className="px-3 py-3 text-center font-bold text-[var(--text-muted)]">
                           {index + 1}
                         </td>
 
@@ -952,14 +952,14 @@ export default function CreateDeliveryChallanPage() {
                         <td className="px-4 py-2.5">
                           <div className="space-y-1.5">
                             {/* Mode Toggle Switch */}
-                            <div className="inline-flex w-full sm:w-auto items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                            <div className="inline-flex w-full sm:w-auto items-center p-0.5 bg-[var(--hover)] rounded-lg border border-[var(--border)]">
                               <button
                                 type="button"
                                 onClick={() => handleToggleRowMode(item.id, 'existing')}
                                 className={`flex-1 sm:flex-initial px-2 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer text-center ${
                                   (item.mode || 'existing') === 'existing'
-                                    ? 'bg-[#F2A104] text-[#36454F] shadow-xs'
-                                    : 'text-[#5C7A99] hover:text-[#36454F]'
+                                    ? 'bg-[var(--primary)] text-[#111827] shadow-xs'
+                                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                                 }`}
                               >
                                 Select Material
@@ -969,8 +969,8 @@ export default function CreateDeliveryChallanPage() {
                                 onClick={() => handleToggleRowMode(item.id, 'new')}
                                 className={`flex-1 sm:flex-initial px-2 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer text-center ${
                                   item.mode === 'new'
-                                    ? 'bg-[#F2A104] text-[#36454F] shadow-xs'
-                                    : 'text-[#5C7A99] hover:text-[#36454F]'
+                                    ? 'bg-[var(--primary)] text-[#111827] shadow-xs'
+                                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                                 }`}
                               >
                                 Type New
@@ -983,13 +983,13 @@ export default function CreateDeliveryChallanPage() {
                                 placeholder="Enter goods description..."
                                 value={item.description}
                                 onChange={(e) => handleItemChange(item.id, 'description', e.target.value)}
-                                className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-medium text-[#36454F] focus:ring-1 focus:ring-[#5C7A99] focus:outline-none"
+                                className="w-full px-3 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg font-medium text-[var(--text)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none"
                               />
                             ) : (
                               <select
                                 value={item.selectedMaterialId || ''}
                                 onChange={(e) => handleSelectMaterial(item.id, e.target.value)}
-                                className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-semibold text-[#36454F] focus:ring-1 focus:ring-[#5C7A99] focus:outline-none cursor-pointer"
+                                className="w-full px-3 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg font-semibold text-[var(--text)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none cursor-pointer"
                               >
                                 <option value="">Select from Materials Catalog...</option>
                                 {materialsCatalog.map((mat) => (
@@ -1009,7 +1009,7 @@ export default function CreateDeliveryChallanPage() {
                             placeholder="HSN"
                             value={item.hsn_sac}
                             onChange={(e) => handleItemChange(item.id, 'hsn_sac', e.target.value)}
-                            className="w-full text-center px-2 py-1.5 bg-white border border-slate-200 rounded-lg font-mono font-bold text-slate-700 focus:ring-1 focus:ring-[#5C7A99] focus:outline-none"
+                            className="w-full text-center px-2 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg font-mono font-bold text-[var(--text)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none"
                           />
                         </td>
 
@@ -1021,7 +1021,7 @@ export default function CreateDeliveryChallanPage() {
                             min="0.01"
                             value={item.quantity}
                             onChange={(e) => handleItemChange(item.id, 'quantity', e.target.value)}
-                            className="w-full text-center px-2 py-1.5 bg-white border border-slate-200 rounded-lg font-mono font-bold text-[#36454F] focus:ring-1 focus:ring-[#5C7A99] focus:outline-none"
+                            className="w-full text-center px-2 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg font-mono font-bold text-[var(--text)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none"
                           />
                         </td>
 
@@ -1032,7 +1032,7 @@ export default function CreateDeliveryChallanPage() {
                             placeholder="Unit"
                             value={item.per}
                             onChange={(e) => handleItemChange(item.id, 'per', e.target.value.toUpperCase())}
-                            className="w-full text-center px-2 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-[#5C7A99] focus:ring-1 focus:ring-[#5C7A99] focus:outline-none"
+                            className="w-full text-center px-2 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg font-bold text-[var(--text-muted)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none"
                           />
                         </td>
 
@@ -1043,7 +1043,7 @@ export default function CreateDeliveryChallanPage() {
                             placeholder="e.g. Returnable, Heat No 44"
                             value={item.remarks}
                             onChange={(e) => handleItemChange(item.id, 'remarks', e.target.value)}
-                            className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-600 focus:ring-1 focus:ring-[#5C7A99] focus:outline-none"
+                            className="w-full px-2 py-1.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-[var(--text-muted)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none"
                           />
                         </td>
 
@@ -1055,8 +1055,8 @@ export default function CreateDeliveryChallanPage() {
                             disabled={items.length === 1}
                             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                               items.length === 1
-                                ? 'text-slate-300 cursor-not-allowed'
-                                : 'text-rose-500 hover:bg-rose-50'
+                                ? 'text-[var(--text-muted)] cursor-not-allowed'
+                                : 'text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/45 dark:bg-rose-950/45'
                             }`}
                             title="Remove row"
                           >
@@ -1070,18 +1070,18 @@ export default function CreateDeliveryChallanPage() {
               </table>
             </div>
 
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-3 border-t border-slate-100">
+            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-3 border-t border-[var(--border)]">
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-[#36454F] text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[var(--hover)] hover:bg-[var(--border)] text-[var(--text)] text-xs font-bold transition-colors cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-[#F2A104]" />
+                <Plus className="w-4 h-4 text-[var(--primary)]" />
                 <span>Add Another Item</span>
               </button>
 
               {/* Total Quantity & Manual Override Toggle */}
-              <div className="flex flex-wrap items-center justify-end gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+              <div className="flex flex-wrap items-center justify-end gap-3 bg-[var(--hover)] p-2.5 rounded-xl border border-[var(--border)]">
                 {/* Small toggle for editing total manually */}
                 <label className="inline-flex items-center gap-2 cursor-pointer select-none">
                   <input
@@ -1090,30 +1090,30 @@ export default function CreateDeliveryChallanPage() {
                     onChange={handleToggleManualTotal}
                     className="sr-only peer"
                   />
-                  <div className="relative w-8 h-4.5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#F2A104]"></div>
-                  <span className="text-xs font-semibold text-[#5C7A99] hover:text-[#36454F]">
+                  <div className="relative w-8 h-4.5 bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[var(--card-bg)] after:border-[var(--border)] after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                  <span className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]">
                     Edit total manually
                   </span>
                 </label>
 
-                <div className="h-4 w-px bg-slate-300 hidden sm:block"></div>
+                <div className="h-4 w-px bg-[var(--border)] hidden sm:block"></div>
 
                 {/* Display Value: Manual Input vs Auto Sum */}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-500">Total Quantity:</span>
+                  <span className="text-xs font-medium text-[var(--text-muted)]">Total Quantity:</span>
                   {totalManual ? (
                     <input
                       type="text"
                       value={totalText}
                       onChange={(e) => setTotalText(e.target.value)}
                       placeholder="e.g. 9 SET or 9 SET + 4 NOS"
-                      className="px-2.5 py-1 text-xs font-mono font-bold bg-white border border-[#F2A104] rounded-lg text-[#36454F] focus:ring-2 focus:ring-[#F2A104]/30 focus:outline-none w-44 sm:w-56 shadow-2xs"
+                      className="px-2.5 py-1 text-xs font-mono font-bold bg-[var(--card-bg)] border border-[var(--primary)] rounded-lg text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)]/35 focus:outline-none w-44 sm:w-56 shadow-2xs"
                       title="Type custom total quantity and unit"
                     />
                   ) : (
-                    <span className="font-mono font-bold text-[#36454F] text-xs sm:text-sm">
+                    <span className="font-mono font-bold text-[var(--text)] text-xs sm:text-sm">
                       {hasMixedUnits ? (
-                        <span className="text-amber-700 bg-amber-50 border border-amber-200 text-[11px] font-sans font-medium px-2 py-0.5 rounded">
+                        <span className="text-amber-700 dark:text-[#FBBF24] bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-700/60 text-[11px] font-sans font-medium px-2 py-0.5 rounded">
                           Different units (leave unit blank or edit manually)
                         </span>
                       ) : (
@@ -1123,12 +1123,12 @@ export default function CreateDeliveryChallanPage() {
                   )}
                 </div>
 
-                <div className="h-4 w-px bg-slate-300 hidden sm:block"></div>
+                <div className="h-4 w-px bg-[var(--border)] hidden sm:block"></div>
 
                 {/* Manual Total Amount Label + Value */}
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                    <span className="text-xs font-medium text-[var(--text-muted)] whitespace-nowrap">
                       Label:
                     </span>
                     <input
@@ -1136,12 +1136,12 @@ export default function CreateDeliveryChallanPage() {
                       value={totalAmountLabel}
                       onChange={(e) => setTotalAmountLabel(e.target.value)}
                       placeholder="APPROXIMATE VALUE"
-                      className="px-2.5 py-1 text-xs font-bold uppercase bg-white border border-slate-300 rounded-lg text-[#36454F] focus:ring-2 focus:ring-[#F2A104]/30 focus:border-[#F2A104] focus:outline-none w-40 shadow-2xs"
+                      className="px-2.5 py-1 text-xs font-bold uppercase bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)]/35 focus:border-[var(--primary)] focus:outline-none w-40 shadow-2xs"
                       title="Label shown above the total amount value"
                     />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                    <span className="text-xs font-medium text-[var(--text-muted)] whitespace-nowrap">
                       Total Amount:
                     </span>
                     <input
@@ -1149,7 +1149,7 @@ export default function CreateDeliveryChallanPage() {
                       value={totalAmountText}
                       onChange={(e) => setTotalAmountText(e.target.value)}
                       placeholder="e.g. RS 80000+18%GST"
-                      className="px-2.5 py-1 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg text-[#36454F] focus:ring-2 focus:ring-[#F2A104]/30 focus:border-[#F2A104] focus:outline-none w-44 sm:w-52 shadow-2xs"
+                      className="px-2.5 py-1 text-xs font-mono font-bold bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)]/35 focus:border-[var(--primary)] focus:outline-none w-44 sm:w-52 shadow-2xs"
                       title="Type manual total amount value (optional)"
                     />
                   </div>
@@ -1161,10 +1161,10 @@ export default function CreateDeliveryChallanPage() {
         </div>
 
         {/* Bottom Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-slate-200">
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-[var(--border)]">
           <Link
             to="/challans"
-            className="w-full sm:w-auto inline-flex items-center justify-center text-center px-5 py-3 min-h-[44px] rounded-xl bg-white border border-slate-200 text-[#5C7A99] hover:text-[#36454F] font-bold text-xs transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center text-center px-5 py-3 min-h-[44px] rounded-xl bg-[var(--card-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] font-bold text-xs transition-colors"
           >
             Cancel
           </Link>
@@ -1173,9 +1173,9 @@ export default function CreateDeliveryChallanPage() {
             type="button"
             onClick={() => handleSaveChallan(false)}
             disabled={isSaving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-6 py-3 min-h-[44px] rounded-xl bg-[#36454F] hover:bg-[#2c3840] text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-70"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-6 py-3 min-h-[44px] rounded-xl bg-[var(--navbar-bg)] hover:bg-gray-600 text-[var(--navbar-text)] text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-70"
           >
-            {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 text-[#F2A104]" />}
+            {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 text-[var(--primary)]" />}
             <span>Save Challan</span>
           </button>
 
@@ -1183,7 +1183,7 @@ export default function CreateDeliveryChallanPage() {
             type="button"
             onClick={() => handleSaveChallan(true)}
             disabled={isSaving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-6 py-3 min-h-[44px] rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-70"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-6 py-3 min-h-[44px] rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[#111827] text-xs font-bold transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-70"
           >
             {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
             <span>Save & Preview</span>

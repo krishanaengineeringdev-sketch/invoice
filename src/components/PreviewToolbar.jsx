@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Copy, Loader2 } from 'lucide-react';
 
 const VARIANT_CLASSES = {
-  slate: 'bg-[#5C7A99] hover:bg-[#4a6480] text-white',
+  slate: 'bg-gray-600 hover:bg-gray-500 text-white',
   purple: 'bg-purple-600 hover:bg-purple-700 text-white',
   indigo: 'bg-indigo-600 hover:bg-indigo-700 text-white',
-  amber: 'bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F]',
+  amber: 'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[#111827]',
   emerald: 'bg-emerald-600 hover:bg-emerald-700 text-white',
-  sky: 'bg-sky-600 hover:bg-sky-700 text-white',
+  sky: 'bg-blue-600 hover:bg-blue-700 text-white',
 };
 
 /**
@@ -26,7 +26,7 @@ export function PreviewTopBar({
   actions = []
 }) {
   return (
-    <header className="bg-[#36454F] dark:bg-slate-900 text-white shadow-md sticky top-0 z-30 w-full overflow-x-clip border-b border-transparent dark:border-slate-800 print:hidden">
+    <header className="bg-[var(--navbar-bg)] text-[var(--navbar-text)] shadow-md sticky top-0 z-30 w-full overflow-x-clip border-b border-white/10 print:hidden">
       <div className="max-w-[1440px] mx-auto px-3 min-[900px]:px-6 h-16 flex items-center justify-between gap-4 flex-nowrap">
 
         {/* Left Zone: Navigation + Inline Document Info */}
@@ -35,7 +35,7 @@ export function PreviewTopBar({
           <Link
             to={backTo}
             title={backTitle}
-            className="min-[900px]:hidden inline-flex items-center justify-center h-[40px] w-[40px] rounded-[10px] bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/10 shrink-0"
+            className="min-[900px]:hidden inline-flex items-center justify-center h-[40px] w-[40px] rounded-[10px] bg-white/10 hover:bg-white/20 text-[var(--navbar-text)] transition-colors border border-white/15 shrink-0"
           >
             <ArrowLeft className="w-[18px] h-[18px]" strokeWidth={2} />
           </Link>
@@ -49,7 +49,7 @@ export function PreviewTopBar({
                   key={link.to}
                   to={link.to}
                   title={link.title || link.label}
-                  className="inline-flex items-center gap-[8px] h-[40px] px-3 xl:px-[14px] rounded-[10px] bg-white/10 hover:bg-white/20 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold whitespace-nowrap transition-colors border border-white/10 dark:border-slate-700 shrink-0"
+                  className="inline-flex items-center gap-[8px] h-[40px] px-3 xl:px-[14px] rounded-[10px] bg-white/10 hover:bg-white/20 text-[var(--navbar-text)] text-xs font-bold whitespace-nowrap transition-colors border border-white/15 shrink-0"
                 >
                   {NavIcon && <NavIcon className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />}
                   <span>{link.label}</span>
@@ -59,20 +59,20 @@ export function PreviewTopBar({
           </nav>
 
           <div
-            className="hidden min-[900px]:block h-7 w-px bg-white/15 dark:bg-slate-700 mx-0.5 shrink-0"
+            className="hidden min-[900px]:block h-7 w-px bg-white/15 mx-0.5 shrink-0"
             aria-hidden="true"
           />
 
           {/* Document Info Block (Inline icon + compact muted label above & number below; 1-line on mobile) */}
           <div className="flex items-center gap-2 whitespace-nowrap min-w-0 shrink-0">
             {DocIcon && (
-              <DocIcon className="hidden min-[900px]:block w-[18px] h-[18px] text-[#F2A104] shrink-0" strokeWidth={2} />
+              <DocIcon className="hidden min-[900px]:block w-[18px] h-[18px] text-[var(--primary)] shrink-0" strokeWidth={2} />
             )}
             <div className="leading-tight whitespace-nowrap">
-              <span className="hidden min-[900px]:block text-[10px] uppercase tracking-wider font-bold text-slate-300 dark:text-slate-400">
+              <span className="hidden min-[900px]:block text-[10px] uppercase tracking-wider font-bold text-gray-300">
                 {docLabel}
               </span>
-              <span className="text-sm font-bold font-mono text-[#F2A104] min-[900px]:text-white block whitespace-nowrap">
+              <span className="text-sm font-bold font-mono text-[var(--primary)] min-[900px]:text-[var(--navbar-text)] block whitespace-nowrap">
                 {docNumber}
               </span>
             </div>
@@ -150,7 +150,7 @@ export function PreviewTopBar({
  */
 export function PreviewBottomBar({ actions = [] }) {
   return (
-    <div className="min-[900px]:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-1.5 py-2 print:hidden">
+    <div className="min-[900px]:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--card-bg)]/95 backdrop-blur-md border-t border-[var(--border)] shadow-[0_-4px_16px_rgba(0,0,0,0.12)] px-1.5 py-2 print:hidden">
       <div className="max-w-2xl mx-auto flex items-center justify-between gap-1 overflow-x-auto">
         {actions.map((action) => {
           const Icon = action.icon;

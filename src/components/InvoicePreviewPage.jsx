@@ -180,13 +180,13 @@ export default function InvoicePreviewPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] flex flex-col items-center justify-center p-6 text-[#36454F]">
+      <div className="min-h-screen bg-[var(--page-bg)] flex flex-col items-center justify-center p-6 text-[var(--text)]">
         <div className="flex items-center gap-3 mb-3">
-          <img src="/logo.png" alt="Krishna Engineering" className="w-10 h-10 object-contain rounded-xl shadow-md bg-white p-0.5" />
-          <span className="font-bold text-lg text-[#36454F]">Krishna Engineering</span>
+          <img src="/logo.png" alt="Krishna Engineering" className="w-10 h-10 object-contain rounded-xl shadow-md bg-[var(--card-bg)] p-0.5" />
+          <span className="font-bold text-lg text-[var(--text)]">Krishna Engineering</span>
         </div>
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#5C7A99]">
-          <Loader2 className="w-5 h-5 animate-spin text-[#F2A104]" />
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-muted)]">
+          <Loader2 className="w-5 h-5 animate-spin text-[var(--primary)]" />
           <span>Loading Invoice details...</span>
         </div>
       </div>
@@ -195,21 +195,21 @@ export default function InvoicePreviewPage() {
 
   if (error || !invoice) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] p-6 flex items-center justify-center text-[#36454F]">
-        <div className="max-w-md w-full bg-white rounded-2xl p-8 shadow-xl border border-slate-200 text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-          <h2 className="text-xl font-bold text-[#36454F]">Invoice Not Found</h2>
-          <p className="text-xs text-[#5C7A99]">{error || 'The requested invoice does not exist or has been deleted.'}</p>
+      <div className="min-h-screen bg-[var(--page-bg)] p-6 flex items-center justify-center text-[var(--text)]">
+        <div className="max-w-md w-full bg-[var(--card-bg)] rounded-2xl p-8 shadow-xl border border-[var(--border)] text-center space-y-4">
+          <AlertCircle className="w-12 h-12 text-rose-500 dark:text-rose-400 mx-auto" />
+          <h2 className="text-xl font-bold text-[var(--text)]">Invoice Not Found</h2>
+          <p className="text-xs text-[var(--text-muted)]">{error || 'The requested invoice does not exist or has been deleted.'}</p>
           <div className="pt-2 flex justify-center gap-3">
             <Link
               to="/dashboard"
-              className="px-4 py-2 rounded-xl bg-[#36454F] text-white text-xs font-bold hover:bg-[#2c3840] transition-colors"
+              className="px-4 py-2 rounded-xl bg-[var(--navbar-bg)] text-[var(--navbar-text)] text-xs font-bold hover:bg-gray-600 transition-colors"
             >
               Back to Dashboard
             </Link>
             <Link
               to="/invoices"
-              className="px-4 py-2 rounded-xl bg-[#F4F5F6] text-[#5C7A99] text-xs font-bold border border-slate-200 hover:bg-slate-200 transition-colors"
+              className="px-4 py-2 rounded-xl bg-[var(--hover)] text-[var(--text-muted)] text-xs font-bold border border-[var(--border)] hover:bg-[var(--border)] transition-colors"
             >
               View History
             </Link>
@@ -277,7 +277,7 @@ export default function InvoicePreviewPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="min-h-screen bg-[#F4F5F6] dark:bg-slate-950 text-[#36454F] dark:text-slate-100 flex flex-col font-sans pb-24 min-[900px]:pb-16 print:pb-0 print:min-h-0 print:bg-white"
+      className="min-h-screen bg-[var(--page-bg)] text-[var(--text)] flex flex-col font-sans pb-24 min-[900px]:pb-16 print:pb-0 print:min-h-0 print:bg-[var(--card-bg)]"
     >
       {/* Unified Action Header Navbar (Hidden on Print) */}
       <PreviewTopBar
@@ -334,19 +334,19 @@ export default function InvoicePreviewPage() {
       {/* Duplicated Source Info Banner */}
       {duplicatedFrom && (
         <div className="max-w-6xl w-full mx-auto px-4 pt-3 print:hidden">
-          <div className="bg-purple-50 border border-purple-200 p-3.5 rounded-xl shadow-xs flex items-center justify-between text-xs text-purple-900 font-semibold animate-fade-in">
+          <div className="bg-purple-50 dark:bg-purple-950/45 border border-purple-200 dark:border-purple-700/60 p-3.5 rounded-xl shadow-xs flex items-center justify-between text-xs text-purple-900 dark:text-purple-200 font-semibold animate-fade-in">
             <div className="flex items-center gap-2.5">
-              <div className="p-1.5 bg-purple-100 rounded-lg text-purple-700">
+              <div className="p-1.5 bg-purple-100 dark:bg-purple-500/20 rounded-lg text-purple-700 dark:text-purple-300">
                 <Copy className="w-4 h-4" />
               </div>
               <div>
                 <span>This invoice was duplicated from <strong>{duplicatedFrom}</strong>.</span>
-                <span className="block text-[11px] text-purple-600 font-normal">
+                <span className="block text-[11px] text-purple-600 dark:text-purple-300 font-normal">
                   Items, buyer details, and rates were copied from the source invoice.
                 </span>
               </div>
             </div>
-            <span className="text-[11px] text-purple-700 bg-purple-100/90 border border-purple-200 px-2.5 py-1 rounded-lg font-bold shrink-0 hidden sm:inline-block">
+            <span className="text-[11px] text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-500/20/90 dark:bg-purple-500/20 border border-purple-200 dark:border-purple-700/60 px-2.5 py-1 rounded-lg font-bold shrink-0 hidden sm:inline-block">
               Duplicate Record
             </span>
           </div>
@@ -356,9 +356,9 @@ export default function InvoicePreviewPage() {
       {/* GST Copy Type & View Controls (Print: hidden) */}
       <div className="max-w-[1440px] w-full mx-auto px-3 min-[900px]:px-6 pt-3 flex flex-wrap items-center justify-between gap-2.5 print:hidden">
         {/* Copy Type Selector */}
-        <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs min-h-[44px]">
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 px-2 flex items-center gap-1">
-            <FileText className="w-3.5 h-3.5 text-[#5C7A99]" />
+        <div className="flex flex-wrap items-center gap-1 bg-[var(--card-bg)] p-1 rounded-xl border border-[var(--border)] shadow-2xs min-h-[44px]">
+          <span className="text-xs font-bold text-[var(--text-muted)] px-2 flex items-center gap-1">
+            <FileText className="w-3.5 h-3.5 text-[var(--text-muted)]" />
             <span>Copy:</span>
           </span>
           {[
@@ -377,8 +377,8 @@ export default function InvoicePreviewPage() {
                   isSelected
                     ? isDuplicateCopy
                       ? 'bg-purple-700 text-white shadow-xs'
-                      : 'bg-[#36454F] dark:bg-[#F2A104] text-white dark:text-[#36454F] shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700'
+                      : 'bg-[var(--primary)] text-[#111827] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)]'
                 }`}
                 title={`Mark invoice document as ${item.id}`}
               >
@@ -391,13 +391,13 @@ export default function InvoicePreviewPage() {
 
         {/* View Zoom Mode Controls */}
         <div className="flex items-center gap-3 ml-auto">
-          <span className="hidden lg:inline text-[11px] text-[#5C7A99] dark:text-slate-400 font-medium whitespace-nowrap">
+          <span className="hidden lg:inline text-[11px] text-[var(--text-muted)] font-medium whitespace-nowrap">
             Choose WhatsApp / Gmail in the next screen
           </span>
           <button
             type="button"
             onClick={() => setIsFullSize(!isFullSize)}
-            className="font-bold text-[#36454F] dark:text-slate-100 hover:text-[#F2A104] bg-white dark:bg-slate-800 px-3.5 h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all text-xs whitespace-nowrap"
+            className="font-bold text-[var(--text)] hover:text-[var(--primary)] bg-[var(--card-bg)] px-3.5 h-[44px] rounded-xl border border-[var(--border)] shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all text-xs whitespace-nowrap"
           >
             {isFullSize ? 'Fit to Screen' : '100% Full Size'}
           </button>

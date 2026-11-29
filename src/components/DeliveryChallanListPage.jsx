@@ -201,23 +201,23 @@ export default function DeliveryChallanListPage() {
     const s = (status || 'pending').toLowerCase();
     if (s === 'delivered') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-[#4ADE80] border border-emerald-200 dark:border-emerald-800/70">
+          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-[#4ADE80]" />
           <span>Delivered</span>
         </span>
       );
     }
     if (s === 'converted') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
-          <FileCheck className="w-3 h-3 text-indigo-600" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700/60">
+          <FileCheck className="w-3 h-3 text-indigo-600 dark:text-indigo-300" />
           <span>Invoiced</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
-        <Clock className="w-3 h-3 text-amber-600" />
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-[#FBBF24] border border-amber-200 dark:border-amber-700/60">
+        <Clock className="w-3 h-3 text-amber-600 dark:text-[#FBBF24]" />
         <span>Pending</span>
       </span>
     );
@@ -225,11 +225,11 @@ export default function DeliveryChallanListPage() {
 
   const getPurposeBadge = (purpose) => {
     const p = purpose || 'Job Work';
-    let colorClass = 'bg-slate-100 text-slate-700 border-slate-200';
-    if (p === 'Job Work') colorClass = 'bg-sky-50 text-sky-700 border-sky-200';
-    if (p === 'Returnable') colorClass = 'bg-purple-50 text-purple-700 border-purple-200';
-    if (p === 'Sale on Approval') colorClass = 'bg-amber-50 text-amber-700 border-amber-200';
-    if (p === 'Sample') colorClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    let colorClass = 'bg-[var(--hover)] text-[var(--text)] border-[var(--border)]';
+    if (p === 'Job Work') colorClass = 'bg-sky-50 dark:bg-blue-950/45 text-sky-700 dark:text-[#93C5FD] border-sky-200 dark:border-blue-800/70';
+    if (p === 'Returnable') colorClass = 'bg-purple-50 dark:bg-purple-950/45 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-700/60';
+    if (p === 'Sale on Approval') colorClass = 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-[#FBBF24] border-amber-200 dark:border-amber-700/60';
+    if (p === 'Sample') colorClass = 'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-700 dark:text-[#4ADE80] border-emerald-200 dark:border-emerald-800/70';
 
     return (
       <span className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold border ${colorClass}`}>
@@ -239,7 +239,7 @@ export default function DeliveryChallanListPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F5F6] flex flex-col font-sans text-[#36454F] overflow-x-hidden">
+    <div className="min-h-screen bg-[var(--page-bg)] flex flex-col font-sans text-[var(--text)] overflow-x-hidden">
       <Navbar activeTab="challans" />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -248,14 +248,14 @@ export default function DeliveryChallanListPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <div className="w-8 h-8 rounded-lg bg-[#36454F] flex items-center justify-center text-[#F2A104] font-bold">
+              <div className="w-8 h-8 rounded-lg bg-[var(--navbar-bg)] flex items-center justify-center text-[var(--primary)] font-bold">
                 <Truck className="w-4 h-4" />
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#36454F] font-heading">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--text)] font-heading">
                 Delivery Challans
               </h1>
             </div>
-            <p className="text-xs text-[#5C7A99] font-medium">
+            <p className="text-xs text-[var(--text-muted)] font-medium">
               Document non-tax goods dispatch for job-work, returnable materials, and advance delivery
             </p>
           </div>
@@ -263,7 +263,7 @@ export default function DeliveryChallanListPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={fetchChallans}
-              className="p-2.5 rounded-xl bg-white border border-slate-200 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-50 transition-colors shadow-xs"
+              className="p-2.5 rounded-xl bg-[var(--card-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] transition-colors shadow-xs"
               title="Refresh list"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -271,7 +271,7 @@ export default function DeliveryChallanListPage() {
 
             <Link
               to="/challans/new"
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] text-xs font-bold transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[#111827] text-xs font-bold transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Create Delivery Challan</span>
@@ -281,48 +281,48 @@ export default function DeliveryChallanListPage() {
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <span className="text-[10px] uppercase font-bold text-[#5C7A99] tracking-wider block mb-1">Total Challans</span>
-            <span className="text-2xl font-extrabold text-[#36454F] font-mono">{totalChallans}</span>
+          <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-sm border border-[var(--border)]">
+            <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider block mb-1">Total Challans</span>
+            <span className="text-2xl font-extrabold text-[var(--text)] font-mono">{totalChallans}</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <span className="text-[10px] uppercase font-bold text-amber-700 tracking-wider block mb-1">Pending Delivery</span>
-            <span className="text-2xl font-extrabold text-amber-600 font-mono">{pendingChallans}</span>
+          <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-sm border border-[var(--border)]">
+            <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-[#FBBF24] tracking-wider block mb-1">Pending Delivery</span>
+            <span className="text-2xl font-extrabold text-amber-600 dark:text-[#FBBF24] font-mono">{pendingChallans}</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider block mb-1">Delivered</span>
-            <span className="text-2xl font-extrabold text-emerald-600 font-mono">{deliveredChallans}</span>
+          <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-sm border border-[var(--border)]">
+            <span className="text-[10px] uppercase font-bold text-emerald-700 dark:text-[#4ADE80] tracking-wider block mb-1">Delivered</span>
+            <span className="text-2xl font-extrabold text-emerald-600 dark:text-[#4ADE80] font-mono">{deliveredChallans}</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <span className="text-[10px] uppercase font-bold text-indigo-700 tracking-wider block mb-1">Invoiced</span>
-            <span className="text-2xl font-extrabold text-indigo-600 font-mono">{convertedChallans}</span>
+          <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-sm border border-[var(--border)]">
+            <span className="text-[10px] uppercase font-bold text-indigo-700 dark:text-[#93C5FD] tracking-wider block mb-1">Invoiced</span>
+            <span className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-300 font-mono">{convertedChallans}</span>
           </div>
         </div>
 
         {/* Search & Filter Bar */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+        <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-sm border border-[var(--border)] flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
           
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Search by Challan No., Buyer, or Vehicle No..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F4F5F6] border border-slate-200 text-xs focus:outline-hidden focus:border-[#F2A104] focus:bg-white transition-all text-[#36454F] font-medium"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--hover)] border border-[var(--border)] text-xs focus:outline-hidden focus:border-[var(--primary)] focus:bg-[var(--card-bg)] transition-all text-[var(--text)] font-medium"
             />
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
             <div className="flex items-center justify-between sm:justify-start gap-1.5 flex-1">
-              <span className="text-[11px] font-bold text-[#5C7A99]">Purpose:</span>
+              <span className="text-[11px] font-bold text-[var(--text-muted)]">Purpose:</span>
               <select
                 value={filterPurpose}
                 onChange={(e) => setFilterPurpose(e.target.value)}
-                className="w-full sm:w-auto py-2 px-3 rounded-xl bg-[#F4F5F6] border border-slate-200 text-xs font-semibold text-[#36454F] focus:outline-hidden focus:border-[#F2A104] min-h-[44px]"
+                className="w-full sm:w-auto py-2 px-3 rounded-xl bg-[var(--hover)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] focus:outline-hidden focus:border-[var(--primary)] min-h-[44px]"
               >
                 <option value="All">All Purposes</option>
                 <option value="Job Work">Job Work</option>
@@ -334,11 +334,11 @@ export default function DeliveryChallanListPage() {
             </div>
 
             <div className="flex items-center justify-between sm:justify-start gap-1.5 flex-1">
-              <span className="text-[11px] font-bold text-[#5C7A99]">Status:</span>
+              <span className="text-[11px] font-bold text-[var(--text-muted)]">Status:</span>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full sm:w-auto py-2 px-3 rounded-xl bg-[#F4F5F6] border border-slate-200 text-xs font-semibold text-[#36454F] focus:outline-hidden focus:border-[#F2A104] min-h-[44px]"
+                className="w-full sm:w-auto py-2 px-3 rounded-xl bg-[var(--hover)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] focus:outline-hidden focus:border-[var(--primary)] min-h-[44px]"
               >
                 <option value="All">All Status</option>
                 <option value="pending">Pending</option>
@@ -351,40 +351,40 @@ export default function DeliveryChallanListPage() {
         </div>
 
         {/* Challans Table List Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div className="bg-[var(--card-bg)] rounded-2xl shadow-sm border border-[var(--border)] overflow-hidden">
           {isLoading ? (
-            <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#5C7A99]">
-              <Loader2 className="w-8 h-8 animate-spin text-[#F2A104]" />
+            <div className="py-20 flex flex-col items-center justify-center gap-3 text-[var(--text-muted)]">
+              <Loader2 className="w-8 h-8 animate-spin text-[var(--primary)]" />
               <span className="text-xs font-semibold">Loading delivery challans...</span>
             </div>
           ) : fetchError ? (
             <div className="py-16 px-4 text-center space-y-3">
-              <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-              <h3 className="text-sm font-bold text-[#36454F]">Unable to load Delivery Challans</h3>
-              <p className="text-xs text-rose-600 max-w-md mx-auto">{fetchError}</p>
+              <AlertCircle className="w-10 h-10 text-rose-500 dark:text-rose-400 mx-auto" />
+              <h3 className="text-sm font-bold text-[var(--text)]">Unable to load Delivery Challans</h3>
+              <p className="text-xs text-rose-600 dark:text-rose-400 max-w-md mx-auto">{fetchError}</p>
               <button
                 onClick={fetchChallans}
-                className="px-4 py-2 rounded-xl bg-[#36454F] text-white text-xs font-bold hover:bg-[#2c3840] transition-colors"
+                className="px-4 py-2 rounded-xl bg-[var(--navbar-bg)] text-[var(--navbar-text)] text-xs font-bold hover:bg-gray-600 transition-colors"
               >
                 Retry
               </button>
             </div>
           ) : filteredChallans.length === 0 ? (
             <div className="py-16 px-4 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-[#F2A104] flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/15 text-[var(--primary)] flex items-center justify-center mx-auto">
                 <Truck className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-[#36454F]">No Delivery Challans Found</h3>
-              <p className="text-xs text-[#5C7A99] max-w-sm mx-auto">
+              <h3 className="text-sm font-bold text-[var(--text)]">No Delivery Challans Found</h3>
+              <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
                 {searchQuery || filterStatus !== 'All' || filterPurpose !== 'All'
                   ? 'No challans match your search or filter criteria.'
                   : 'Get started by creating your first Delivery Challan for job-work or material dispatch.'}
               </p>
               <Link
                 to="/challans/new"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#36454F] text-white text-xs font-bold hover:bg-[#2c3840] transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--navbar-bg)] text-[var(--navbar-text)] text-xs font-bold hover:bg-gray-600 transition-colors shadow-xs"
               >
-                <Plus className="w-4 h-4 text-[#F2A104]" />
+                <Plus className="w-4 h-4 text-[var(--primary)]" />
                 <span>Create Challan</span>
               </Link>
             </div>
@@ -394,7 +394,7 @@ export default function DeliveryChallanListPage() {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#36454F] text-white uppercase text-[10px] font-bold tracking-wider">
+                  <tr className="bg-[var(--navbar-bg)] text-[var(--navbar-text)] uppercase text-[10px] font-bold tracking-wider">
                     <th className="py-3 px-4">Challan No.</th>
                     <th className="py-3 px-4">Buyer / Consignee</th>
                     <th className="py-3 px-4">Date</th>
@@ -405,22 +405,22 @@ export default function DeliveryChallanListPage() {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="divide-y divide-[var(--border)] text-xs">
                   {filteredChallans.map((challan) => {
                     const itemCount = challan.delivery_challan_items?.length || 0;
                     return (
-                      <tr key={challan.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-3.5 px-4 font-mono font-bold text-[#36454F]">
-                          <Link to={`/challan/${challan.id}`} className="hover:text-[#F2A104] transition-colors">
+                      <tr key={challan.id} className="even:bg-[var(--zebra-bg)] hover:bg-[var(--hover)]/80 transition-colors">
+                        <td className="py-3.5 px-4 font-mono font-bold text-[var(--text)]">
+                          <Link to={`/challan/${challan.id}`} className="hover:text-[var(--primary)] transition-colors">
                             {challan.challan_no}
                           </Link>
                         </td>
 
-                        <td className="py-3.5 px-4 font-semibold text-[#36454F]">
+                        <td className="py-3.5 px-4 font-semibold text-[var(--text)]">
                           {challan.clients?.name || 'Customer / Consignee'}
                         </td>
 
-                        <td className="py-3.5 px-4 font-medium text-slate-500 whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-medium text-[var(--text-muted)] whitespace-nowrap">
                           {formatDate(challan.challan_date)}
                         </td>
 
@@ -428,13 +428,13 @@ export default function DeliveryChallanListPage() {
                           {getPurposeBadge(challan.purpose)}
                         </td>
 
-                        <td className="py-3.5 px-4 font-mono text-slate-600 whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-mono text-[var(--text-muted)] whitespace-nowrap">
                           {challan.vehicle_no || '-'}
                         </td>
 
-                        <td className="py-3.5 px-4 font-medium text-slate-600 whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-medium text-[var(--text-muted)] whitespace-nowrap">
                           <span className="inline-flex items-center gap-1">
-                            <Boxes className="w-3.5 h-3.5 text-[#5C7A99]" />
+                            <Boxes className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                             <span>{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
                           </span>
                         </td>
@@ -450,7 +450,7 @@ export default function DeliveryChallanListPage() {
                             {challan.status !== 'converted' && (
                               <button
                                 onClick={() => handleConvertToInvoice(challan)}
-                                className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors border border-indigo-200"
+                                className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-[#93C5FD] hover:bg-indigo-100 dark:hover:bg-indigo-500/30 dark:bg-indigo-500/20 transition-colors border border-indigo-200 dark:border-indigo-700/60"
                                 title="Convert to GST Invoice"
                               >
                                 <FileCheck className="w-3.5 h-3.5" />
@@ -460,7 +460,7 @@ export default function DeliveryChallanListPage() {
                             {/* View / Print Preview */}
                             <Link
                               to={`/challan/${challan.id}`}
-                              className="p-1.5 rounded-lg bg-slate-100 text-[#5C7A99] hover:bg-slate-200 hover:text-[#36454F] transition-colors"
+                              className="p-1.5 rounded-lg bg-[var(--hover)] text-[var(--text-muted)] hover:bg-[var(--border)] hover:text-[var(--text)] transition-colors"
                               title="View & Print Challan"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -469,7 +469,7 @@ export default function DeliveryChallanListPage() {
                             {/* Edit */}
                             <Link
                               to={`/challan/${challan.id}/edit`}
-                              className="p-1.5 rounded-lg bg-slate-100 text-[#5C7A99] hover:bg-slate-200 hover:text-[#36454F] transition-colors"
+                              className="p-1.5 rounded-lg bg-[var(--hover)] text-[var(--text-muted)] hover:bg-[var(--border)] hover:text-[var(--text)] transition-colors"
                               title="Edit Challan"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -478,7 +478,7 @@ export default function DeliveryChallanListPage() {
                             {/* Duplicate */}
                             <button
                               onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
-                              className="p-1.5 rounded-lg bg-purple-50 text-purple-600 hover:bg-purple-100 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/45 text-purple-600 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-500/25 dark:bg-purple-500/20 transition-colors cursor-pointer"
                               title="Duplicate Challan"
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -487,7 +487,7 @@ export default function DeliveryChallanListPage() {
                             {/* WhatsApp */}
                             <button
                               onClick={() => handleWhatsAppShare(challan)}
-                              className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
+                              className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/45 text-emerald-600 dark:text-[#4ADE80] hover:bg-emerald-100 dark:hover:bg-emerald-900/45 dark:bg-emerald-500/20 transition-colors"
                               title="Share via WhatsApp"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
@@ -496,7 +496,7 @@ export default function DeliveryChallanListPage() {
                             {/* Email */}
                             <button
                               onClick={() => handleEmailShare(challan)}
-                              className="p-1.5 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100 transition-colors"
+                              className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-sky-100 dark:hover:bg-blue-900/50 transition-colors"
                               title="Share via Email"
                             >
                               <Mail className="w-3.5 h-3.5" />
@@ -505,7 +505,7 @@ export default function DeliveryChallanListPage() {
                             {/* Delete */}
                             <button
                               onClick={() => setChallanToDelete(challan)}
-                              className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
+                              className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/45 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 dark:bg-rose-900/45 transition-colors"
                               title="Delete Challan"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -521,13 +521,13 @@ export default function DeliveryChallanListPage() {
             </div>
 
             {/* Mobile Stacked Cards View */}
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-[var(--border)]">
               {filteredChallans.map((challan) => {
                 const itemCount = challan.delivery_challan_items?.length || 0;
                 return (
                   <div key={challan.id} className="p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <Link to={`/challan/${challan.id}`} className="font-mono font-bold text-xs text-[#36454F] hover:text-[#F2A104]">
+                      <Link to={`/challan/${challan.id}`} className="font-mono font-bold text-xs text-[var(--text)] hover:text-[var(--primary)]">
                         {challan.challan_no}
                       </Link>
                       <div className="flex items-center gap-1.5">
@@ -537,21 +537,21 @@ export default function DeliveryChallanListPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <div className="font-bold text-sm text-[#36454F]">
+                      <div className="font-bold text-sm text-[var(--text)]">
                         {challan.clients?.name || 'Customer / Consignee'}
                       </div>
-                      <div className="text-xs text-[#5C7A99] flex flex-wrap items-center gap-3">
+                      <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-3">
                         <span>Date: {formatDate(challan.challan_date)}</span>
                         {challan.vehicle_no && <span>Vehicle: {challan.vehicle_no}</span>}
                         <span>{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-[var(--border)]">
                       {challan.status !== 'converted' && (
                         <button
                           onClick={() => handleConvertToInvoice(challan)}
-                          className="px-2.5 py-2 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors border border-indigo-200 text-xs font-bold flex items-center gap-1 min-h-[44px]"
+                          className="px-2.5 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-[#93C5FD] hover:bg-indigo-100 dark:hover:bg-indigo-500/30 dark:bg-indigo-500/20 transition-colors border border-indigo-200 dark:border-indigo-700/60 text-xs font-bold flex items-center gap-1 min-h-[44px]"
                           title="Convert to GST Invoice"
                         >
                           <FileCheck className="w-4 h-4" />
@@ -561,7 +561,7 @@ export default function DeliveryChallanListPage() {
 
                       <Link
                         to={`/challan/${challan.id}`}
-                        className="p-2.5 rounded-lg bg-slate-100 text-[#5C7A99] hover:bg-slate-200 hover:text-[#36454F] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        className="p-2.5 rounded-lg bg-[var(--hover)] text-[var(--text-muted)] hover:bg-[var(--border)] hover:text-[var(--text)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                         title="View Challan"
                       >
                         <Eye className="w-4 h-4" />
@@ -569,7 +569,7 @@ export default function DeliveryChallanListPage() {
 
                       <Link
                         to={`/challan/${challan.id}/edit`}
-                        className="p-2.5 rounded-lg bg-slate-100 text-[#5C7A99] hover:bg-slate-200 hover:text-[#36454F] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        className="p-2.5 rounded-lg bg-[var(--hover)] text-[var(--text-muted)] hover:bg-[var(--border)] hover:text-[var(--text)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                         title="Edit Challan"
                       >
                         <Pencil className="w-4 h-4" />
@@ -577,7 +577,7 @@ export default function DeliveryChallanListPage() {
 
                       <button
                         onClick={() => navigate(`/challans/new?duplicateFrom=${challan.id}`, { state: { duplicateData: challan } })}
-                        className="p-2.5 rounded-lg bg-purple-50 text-purple-600 hover:bg-purple-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                        className="p-2.5 rounded-lg bg-purple-50 dark:bg-purple-950/45 text-purple-600 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-500/25 dark:bg-purple-500/20 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
                         title="Duplicate Challan"
                       >
                         <Copy className="w-4 h-4" />
@@ -585,7 +585,7 @@ export default function DeliveryChallanListPage() {
 
                       <button
                         onClick={() => handleWhatsAppShare(challan)}
-                        className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/45 text-emerald-600 dark:text-[#4ADE80] hover:bg-emerald-100 dark:hover:bg-emerald-900/45 dark:bg-emerald-500/20 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                         title="Share via WhatsApp"
                       >
                         <MessageCircle className="w-4 h-4" />
@@ -593,7 +593,7 @@ export default function DeliveryChallanListPage() {
 
                       <button
                         onClick={() => handleEmailShare(challan)}
-                        className="p-2.5 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        className="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-sky-100 dark:hover:bg-blue-900/50 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                         title="Share via Email"
                       >
                         <Mail className="w-4 h-4" />
@@ -601,7 +601,7 @@ export default function DeliveryChallanListPage() {
 
                       <button
                         onClick={() => setChallanToDelete(challan)}
-                        className="p-2.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/45 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 dark:bg-rose-900/45 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                         title="Delete Challan"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -620,29 +620,29 @@ export default function DeliveryChallanListPage() {
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
         {challanToDelete && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-200"
+              className="bg-[var(--card-bg)] rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-[var(--border)]"
             >
-              <div className="flex items-center gap-3 text-rose-600">
-                <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+                <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/45 flex items-center justify-center shrink-0">
                   <Trash2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-[#36454F] text-base">Delete Delivery Challan?</h3>
-                  <p className="text-xs text-[#5C7A99] font-mono">{challanToDelete.challan_no}</p>
+                  <h3 className="font-bold text-[var(--text)] text-base">Delete Delivery Challan?</h3>
+                  <p className="text-xs text-[var(--text-muted)] font-mono">{challanToDelete.challan_no}</p>
                 </div>
               </div>
 
-              <p className="text-xs text-[#5C7A99] leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                 Are you sure you want to permanently delete this delivery challan and its dispatched item records? This action cannot be undone.
               </p>
 
               {deleteError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-semibold">
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800/70 rounded-xl text-xs text-rose-700 dark:text-rose-300 font-semibold">
                   {deleteError}
                 </div>
               )}
@@ -652,7 +652,7 @@ export default function DeliveryChallanListPage() {
                   type="button"
                   onClick={() => setChallanToDelete(null)}
                   disabled={isDeleting}
-                  className="px-4 py-2 rounded-xl bg-slate-100 text-[#5C7A99] font-bold text-xs hover:bg-slate-200 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[var(--hover)] text-[var(--text-muted)] font-bold text-xs hover:bg-[var(--border)] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

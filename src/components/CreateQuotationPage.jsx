@@ -491,9 +491,9 @@ export default function CreateQuotationPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F6] flex flex-col items-center justify-center p-6 text-[#36454F]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#F2A104] mb-3" />
-        <span className="text-xs font-semibold text-[#5C7A99]">Loading Quotation Data...</span>
+      <div className="min-h-screen bg-[var(--page-bg)] flex flex-col items-center justify-center p-6 text-[var(--text)]">
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--primary)] mb-3" />
+        <span className="text-xs font-semibold text-[var(--text-muted)]">Loading Quotation Data...</span>
       </div>
     );
   }
@@ -503,7 +503,7 @@ export default function CreateQuotationPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="min-h-screen bg-[#F4F5F6] text-[#36454F] flex flex-col font-sans pb-16 overflow-x-hidden"
+      className="min-h-screen bg-[var(--page-bg)] text-[var(--text)] flex flex-col font-sans pb-16 overflow-x-hidden"
     >
       <Navbar activeTab="quotations" />
 
@@ -511,12 +511,12 @@ export default function CreateQuotationPage() {
 
         {/* Validation Error Alert */}
         {validationError && (
-          <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-amber-900 font-semibold animate-shake">
+          <div className="bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-700/60 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-amber-900 dark:text-amber-200 font-semibold animate-shake">
             <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-[#FBBF24] shrink-0" />
               <span>{validationError}</span>
             </div>
-            <button onClick={() => setValidationError('')} className="text-amber-700 hover:text-amber-900 font-bold">
+            <button onClick={() => setValidationError('')} className="text-amber-700 dark:text-[#FBBF24] hover:text-amber-900 dark:hover:text-amber-200 dark:text-amber-200 font-bold">
               Dismiss
             </button>
           </div>
@@ -524,12 +524,12 @@ export default function CreateQuotationPage() {
 
         {/* Save Error Alert */}
         {saveError && (
-          <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-rose-900 font-semibold animate-shake">
+          <div className="bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800/70 p-4 rounded-xl shadow-xs flex items-center justify-between text-xs text-rose-900 dark:text-rose-200 font-semibold animate-shake">
             <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{saveError}</span>
             </div>
-            <button onClick={() => setSaveError(null)} className="text-rose-700 hover:text-rose-900 font-bold">
+            <button onClick={() => setSaveError(null)} className="text-rose-700 dark:text-rose-300 hover:text-rose-900 dark:hover:text-rose-100 dark:text-rose-200 font-bold">
               Dismiss
             </button>
           </div>
@@ -547,71 +547,71 @@ export default function CreateQuotationPage() {
         )}
 
         {/* Title Header Card */}
-        <div className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#F2A104] flex items-center justify-center border border-amber-200/60">
+            <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-[var(--primary)] flex items-center justify-center border border-amber-200 dark:border-amber-700/60/60 dark:border-amber-500/30">
               <ClipboardList className="w-6 h-6" />
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5C7A99] uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#F2A104]" /> Pre-Sale Estimate
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" /> Pre-Sale Estimate
               </div>
-              <h2 className="text-2xl font-bold text-[#36454F] font-heading">
+              <h2 className="text-2xl font-bold text-[var(--text)] font-heading">
                 {id ? 'EDIT QUOTATION' : 'NEW QUOTATION'}
               </h2>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="bg-[#F4F5F6] px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-[#36454F]">
-              <span className="text-[#5C7A99]">NO:</span> <span className="font-mono">{quotationNo || 'Pending'}</span>
+            <div className="bg-[var(--hover)] px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text)]">
+              <span className="text-[var(--text-muted)]">NO:</span> <span className="font-mono">{quotationNo || 'Pending'}</span>
             </div>
           </div>
         </div>
 
         {/* SECTION 1: Quotation Details & Dates */}
-        <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-          <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-100">
-            <Calendar className="w-4 h-4 text-[#F2A104]" /> 1. Quotation Details & Validity
+        <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+          <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+            <Calendar className="w-4 h-4 text-[var(--primary)]" /> 1. Quotation Details & Validity
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">Quotation No.</label>
+              <label className="block font-semibold text-[var(--text)] mb-1">Quotation No.</label>
               <input
                 type="text"
                 value={quotationNo}
                 onChange={(e) => setQuotationNo(e.target.value)}
-                className="w-full px-3.5 py-2 bg-[#F4F5F6] border border-slate-200 rounded-xl font-mono font-bold text-[#36454F] focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--hover)] border border-[var(--border)] rounded-xl font-mono font-bold text-[var(--text)] focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">Quotation Date</label>
+              <label className="block font-semibold text-[var(--text)] mb-1">Quotation Date</label>
               <input
                 type="date"
                 value={quotationDate}
                 onChange={(e) => setQuotationDate(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">Valid Until Date</label>
+              <label className="block font-semibold text-[var(--text)] mb-1">Valid Until Date</label>
               <input
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#36454F] mb-1">Status</label>
+              <label className="block font-semibold text-[var(--text)] mb-1">Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-bold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none cursor-pointer"
+                className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-bold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none cursor-pointer"
               >
                 <option value="draft">Draft</option>
                 <option value="sent">Sent</option>
@@ -624,9 +624,9 @@ export default function CreateQuotationPage() {
         </section>
 
         {/* SECTION 2: Buyer / Client Details */}
-        <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-          <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-100">
-            <UserCheck className="w-4 h-4 text-[#F2A104]" /> 2. Buyer / Customer Details
+        <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+          <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+            <UserCheck className="w-4 h-4 text-[var(--primary)]" /> 2. Buyer / Customer Details
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -660,13 +660,13 @@ export default function CreateQuotationPage() {
               />
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">Buyer Address</label>
+                <label className="block font-semibold text-[var(--text)] mb-1">Buyer Address</label>
                 <textarea
                   rows={3}
                   placeholder="Full street address, City, State, PIN..."
                   value={buyerAddress}
                   onChange={(e) => setBuyerAddress(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none"
                 />
               </div>
             </div>
@@ -674,7 +674,7 @@ export default function CreateQuotationPage() {
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">Buyer GSTIN (Optional)</label>
+                  <label className="block font-semibold text-[var(--text)] mb-1">Buyer GSTIN (Optional)</label>
                   <input
                     type="text"
                     maxLength={15}
@@ -691,52 +691,52 @@ export default function CreateQuotationPage() {
                         }
                       }
                     }}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none uppercase"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-mono text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none uppercase"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">Buyer Phone</label>
+                  <label className="block font-semibold text-[var(--text)] mb-1">Buyer Phone</label>
                   <input
                     type="tel"
                     placeholder="e.g. 98422 12345"
                     value={buyerPhone}
                     onChange={(e) => setBuyerPhone(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-[#36454F] mb-1">Buyer Email Address</label>
+                <label className="block font-semibold text-[var(--text)] mb-1">Buyer Email Address</label>
                 <input
                   type="email"
                   placeholder="buyer@company.com"
                   value={buyerEmail}
                   onChange={(e) => setBuyerEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                  className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">Inquiry / Ref No.</label>
+                  <label className="block font-semibold text-[var(--text)] mb-1">Inquiry / Ref No.</label>
                   <input
                     type="text"
                     placeholder="RFQ-9921"
                     value={buyerOrderNo}
                     onChange={(e) => setBuyerOrderNo(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#36454F] mb-1">Inquiry Date</label>
+                  <label className="block font-semibold text-[var(--text)] mb-1">Inquiry Date</label>
                   <input
                     type="date"
                     value={buyerOrderDate}
                     onChange={(e) => setBuyerOrderDate(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                    className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -744,14 +744,14 @@ export default function CreateQuotationPage() {
               {/* Place of Supply */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block font-semibold text-[#36454F]">
+                  <label className="block font-semibold text-[var(--text)]">
                     Place of Supply (Delivery State)
                   </label>
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       activeTaxType === 'igst'
-                        ? 'bg-indigo-100 text-indigo-800 border border-indigo-200'
-                        : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                        ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700/60'
+                        : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-[#4ADE80] border border-emerald-200 dark:border-emerald-800/70'
                     }`}
                   >
                     {activeTaxType === 'igst' ? 'Inter-state: IGST' : 'Intra-state: CGST + SGST'}
@@ -777,19 +777,19 @@ export default function CreateQuotationPage() {
         </section>
 
         {/* SECTION 3: Line Items Table */}
-        <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h3 className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-[#F2A104]" /> 3. Scope of Supply / Particulars
+        <section className="bg-[var(--card-bg)] rounded-2xl p-6 shadow-xs border border-[var(--border)] space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+            <h3 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-[var(--primary)]" /> 3. Scope of Supply / Particulars
             </h3>
-            <span className="text-[11px] text-[#5C7A99] font-medium">
+            <span className="text-[11px] text-[var(--text-muted)] font-medium">
               {items.length} {items.length === 1 ? 'item' : 'items'}
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
             <table className="w-full min-w-[750px] text-left text-xs">
-              <thead className="bg-[#36454F] text-white uppercase text-[10px] font-bold tracking-wider">
+              <thead className="bg-[var(--table-header-bg)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase text-[10px] font-bold tracking-wider">
                 <tr>
                   <th className="px-3 py-3 text-center w-12">#</th>
                   <th className="px-4 py-3 min-w-[240px]">Description of Items</th>
@@ -802,7 +802,7 @@ export default function CreateQuotationPage() {
                   <th className="px-3 py-3 text-center w-12">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-[var(--border)] bg-[var(--card-bg)]">
                 <AnimatePresence initial={false}>
                   {items.map((item, index) => (
                     <motion.tr
@@ -811,22 +811,22 @@ export default function CreateQuotationPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ duration: 0.2, ease: "easeInOut" }}
-                      className="hover:bg-[#F4F5F6]/50 transition-colors"
+                      className="hover:bg-[var(--hover)] transition-colors"
                     >
-                      <td className="px-3 py-3 text-center font-bold text-[#5C7A99]">
+                      <td className="px-3 py-3 text-center font-bold text-[var(--text-muted)]">
                         {index + 1}
                       </td>
 
                       <td className="px-3 py-2.5">
                         <div className="space-y-1.5">
-                          <div className="inline-flex w-full sm:w-auto items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                          <div className="inline-flex w-full sm:w-auto items-center p-0.5 bg-[var(--hover)] rounded-lg border border-[var(--border)]">
                             <button
                               type="button"
                               onClick={() => handleToggleRowMode(item.id, 'existing')}
                               className={`flex-1 sm:flex-initial px-2 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer text-center ${
                                 (item.mode || 'existing') === 'existing'
-                                  ? 'bg-[#F2A104] text-[#36454F] shadow-xs'
-                                  : 'text-[#5C7A99] hover:text-[#36454F]'
+                                  ? 'bg-[var(--primary)] text-[#111827] shadow-xs'
+                                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                               }`}
                             >
                               Catalog
@@ -836,8 +836,8 @@ export default function CreateQuotationPage() {
                               onClick={() => handleToggleRowMode(item.id, 'new')}
                               className={`flex-1 sm:flex-initial px-2 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer text-center ${
                                 item.mode === 'new'
-                                  ? 'bg-[#F2A104] text-[#36454F] shadow-xs'
-                                  : 'text-[#5C7A99] hover:text-[#36454F]'
+                                  ? 'bg-[var(--primary)] text-[#111827] shadow-xs'
+                                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                               }`}
                             >
                               Free Text
@@ -849,7 +849,7 @@ export default function CreateQuotationPage() {
                               <select
                                 value={item.selectedMaterialId || ''}
                                 onChange={(e) => handleSelectMaterial(item.id, e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-semibold text-[#36454F] focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none cursor-pointer"
+                                className="w-full px-2.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-semibold text-[var(--text)] focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none cursor-pointer"
                               >
                                 <option value="">-- Select Material from Catalog --</option>
                                 {materialsCatalog.map((mat) => (
@@ -863,7 +863,7 @@ export default function CreateQuotationPage() {
                                   rows={2}
                                   value={item.description}
                                   onChange={(e) => handleItemChange(item.id, 'description', e.target.value)}
-                                  className="w-full px-2.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-medium text-[#36454F] focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none"
+                                  className="w-full px-2.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-medium text-[var(--text)] focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none"
                                 />
                               )}
                             </div>
@@ -873,7 +873,7 @@ export default function CreateQuotationPage() {
                               placeholder="Enter custom material or service specifications..."
                               value={item.description}
                               onChange={(e) => handleItemChange(item.id, 'description', e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-medium text-[#36454F] focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none"
+                              className="w-full px-2.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-medium text-[var(--text)] focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none"
                             />
                           )}
                         </div>
@@ -884,7 +884,7 @@ export default function CreateQuotationPage() {
                           type="text"
                           value={item.hsn}
                           onChange={(e) => handleItemChange(item.id, 'hsn', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-mono text-[#36454F] text-center focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-mono text-[var(--text)] text-center focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                         />
                       </td>
 
@@ -895,7 +895,7 @@ export default function CreateQuotationPage() {
                           step="any"
                           value={item.quantity}
                           onChange={(e) => handleItemChange(item.id, 'quantity', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-bold text-[#36454F] text-center focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-bold text-[var(--text)] text-center focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                         />
                       </td>
 
@@ -906,7 +906,7 @@ export default function CreateQuotationPage() {
                           step="any"
                           value={item.rate}
                           onChange={(e) => handleItemChange(item.id, 'rate', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-mono font-bold text-[#36454F] text-right focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-mono font-bold text-[var(--text)] text-right focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                         />
                       </td>
 
@@ -914,7 +914,7 @@ export default function CreateQuotationPage() {
                         <select
                           value={item.per}
                           onChange={(e) => handleItemChange(item.id, 'per', e.target.value)}
-                          className="w-full px-1.5 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs text-[#36454F] text-center cursor-pointer"
+                          className="w-full px-1.5 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] text-center cursor-pointer"
                         >
                           <option value="Nos">Nos</option>
                           <option value="Sets">Sets</option>
@@ -932,11 +932,11 @@ export default function CreateQuotationPage() {
                           max="100"
                           value={item.discount}
                           onChange={(e) => handleItemChange(item.id, 'discount', e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#F4F5F6] border border-slate-200 rounded-lg text-xs font-mono text-[#36454F] text-center focus:bg-white focus:ring-2 focus:ring-[#5C7A99] focus:outline-none"
+                          className="w-full px-2 py-1.5 bg-[var(--hover)] border border-[var(--border)] rounded-lg text-xs font-mono text-[var(--text)] text-center focus:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none"
                         />
                       </td>
 
-                      <td className="px-4 py-3 text-right font-mono font-bold text-[#36454F]">
+                      <td className="px-4 py-3 text-right font-mono font-bold text-[var(--text)]">
                         ₹ {item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
 
@@ -946,7 +946,7 @@ export default function CreateQuotationPage() {
                           onClick={() => handleRemoveItem(item.id)}
                           disabled={items.length === 1}
                           className={`p-1.5 rounded-lg transition-all duration-150 active:scale-90 ${
-                            items.length === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-rose-500 hover:bg-rose-50 cursor-pointer'
+                            items.length === 1 ? 'text-[var(--text-muted)] cursor-not-allowed' : 'text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/45 dark:bg-rose-950/45 cursor-pointer'
                           }`}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -963,7 +963,7 @@ export default function CreateQuotationPage() {
             <button
               type="button"
               onClick={handleAddItem}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F4F5F6] hover:bg-[#5C7A99] text-[#5C7A99] hover:text-white font-bold text-xs transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer border border-slate-200"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--hover)] hover:bg-[var(--navbar-bg)] text-[var(--text-muted)] hover:text-white font-bold text-xs transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer border border-[var(--border)]"
             >
               <Plus className="w-4 h-4" />
               <span>Add Row</span>
@@ -974,29 +974,29 @@ export default function CreateQuotationPage() {
         {/* SECTION 4: Calculations & Totals */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
-            <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-1.5">
-              <label className="text-[11px] font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#F2A104]" /> Amount Chargeable in Words
+            <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-xs border border-[var(--border)] space-y-1.5">
+              <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[var(--primary)]" /> Amount Chargeable in Words
               </label>
-              <div className="bg-[#F4F5F6] p-3 rounded-xl border border-slate-200 font-bold text-xs text-[#36454F]">
+              <div className="bg-[var(--hover)] p-3 rounded-xl border border-[var(--border)] font-bold text-xs text-[var(--text)]">
                 {numberToWords(grandTotal)}
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-1.5">
-              <label className="text-[11px] font-bold text-[#5C7A99] uppercase tracking-wider flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#F2A104]" /> Tax Amount in Words (18% GST)
+            <div className="bg-[var(--card-bg)] rounded-2xl p-4 shadow-xs border border-[var(--border)] space-y-1.5">
+              <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[var(--primary)]" /> Tax Amount in Words (18% GST)
               </label>
-              <div className="bg-[#F4F5F6] p-3 rounded-xl border border-slate-200 font-semibold text-xs text-[#5C7A99]">
+              <div className="bg-[var(--hover)] p-3 rounded-xl border border-[var(--border)] font-semibold text-xs text-[var(--text-muted)]">
                 {numberToWords(totalTax)}
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <div className="bg-[#36454F] text-white rounded-2xl p-6 shadow-md border border-[#36454F] space-y-3">
+            <div className="bg-[var(--navbar-bg)] text-[var(--navbar-text)] rounded-2xl p-6 shadow-md border border-[var(--border)] space-y-3">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-                <h3 className="text-xs font-bold text-[#F2A104] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[var(--primary)] uppercase tracking-wider">
                   Tax & Quotation Summary
                 </h3>
                 <span
@@ -1011,7 +1011,7 @@ export default function CreateQuotationPage() {
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex justify-between items-center text-gray-200">
                   <span>Subtotal (Taxable)</span>
                   <span className="font-mono font-semibold text-white">
                     ₹ {subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -1019,7 +1019,7 @@ export default function CreateQuotationPage() {
                 </div>
 
                 {activeTaxType === 'igst' ? (
-                  <div className="flex justify-between items-center text-slate-300">
+                  <div className="flex justify-between items-center text-gray-200">
                     <span>IGST (@ {gstRate}%)</span>
                     <span className="font-mono font-semibold text-white">
                       ₹ {igst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -1027,14 +1027,14 @@ export default function CreateQuotationPage() {
                   </div>
                 ) : (
                   <>
-                    <div className="flex justify-between items-center text-slate-300">
+                    <div className="flex justify-between items-center text-gray-200">
                       <span>CGST (@ {gstRate / 2}%)</span>
                       <span className="font-mono font-semibold text-white">
                         ₹ {cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
 
-                    <div className="flex justify-between items-center text-slate-300">
+                    <div className="flex justify-between items-center text-gray-200">
                       <span>SGST (@ {gstRate / 2}%)</span>
                       <span className="font-mono font-semibold text-white">
                         ₹ {sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -1043,26 +1043,26 @@ export default function CreateQuotationPage() {
                   </>
                 )}
 
-                <div className="flex justify-between items-center text-[#5C7A99] pt-1 border-t border-white/10 text-[11px]">
+                <div className="flex justify-between items-center text-gray-300 pt-1 border-t border-white/10 text-[11px]">
                   <span>Total GST ({gstRate}%)</span>
-                  <span className="font-mono font-semibold text-slate-200">
+                  <span className="font-mono font-semibold text-gray-100">
                     ₹ {totalTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center text-slate-400 text-[11px]">
+                <div className="flex justify-between items-center text-gray-300 text-[11px]">
                   <span>Round-off</span>
                   <span className="font-mono">{roundOff >= 0 ? '+' : ''}{roundOff.toFixed(2)}</span>
                 </div>
 
-                <div className="pt-3 border-t-2 border-[#F2A104] flex justify-between items-end">
+                <div className="pt-3 border-t-2 border-[var(--primary)] flex justify-between items-end">
                   <div>
-                    <span className="block text-[10px] uppercase tracking-wider font-bold text-[#F2A104]">
+                    <span className="block text-[10px] uppercase tracking-wider font-bold text-[var(--primary)]">
                       Total Estimated Amount
                     </span>
-                    <span className="text-[10px] text-slate-400">Inclusive of all taxes</span>
+                    <span className="text-[10px] text-gray-300">Inclusive of all taxes</span>
                   </div>
-                  <div className="text-2xl font-extrabold font-mono text-[#F2A104] font-heading">
+                  <div className="text-2xl font-extrabold font-mono text-[var(--primary)] font-heading">
                     ₹ {grandTotal.toLocaleString('en-IN')}
                   </div>
                 </div>
@@ -1072,10 +1072,10 @@ export default function CreateQuotationPage() {
         </div>
 
         {/* SECTION 5: Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4 border-t border-slate-200">
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4 border-t border-[var(--border)]">
           <Link
             to="/quotations"
-            className="w-full sm:w-auto inline-flex items-center justify-center text-center px-5 py-3 min-h-[44px] rounded-xl bg-white border border-slate-200 text-[#5C7A99] hover:text-[#36454F] font-bold text-xs transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center text-center px-5 py-3 min-h-[44px] rounded-xl bg-[var(--card-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] font-bold text-xs transition-colors"
           >
             Cancel
           </Link>
@@ -1084,11 +1084,11 @@ export default function CreateQuotationPage() {
             type="button"
             onClick={() => saveQuotationToSupabase(false)}
             disabled={isSaving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-xl border-2 border-[#5C7A99] text-[#5C7A99] hover:bg-[#5C7A99] hover:text-white font-bold text-xs transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-70"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-xl border-2 border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--navbar-bg)] hover:text-white font-bold text-xs transition-all duration-150 hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-70"
           >
             {isSaving ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#5C7A99]" />
+                <Loader2 className="w-4 h-4 animate-spin text-[var(--text-muted)]" />
                 <span>Saving...</span>
               </>
             ) : (

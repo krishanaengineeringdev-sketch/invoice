@@ -306,7 +306,7 @@ export default function DashboardPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: 'easeInOut' }}
-      className="min-h-screen bg-[#F4F5F6] text-[#36454F] flex flex-col font-sans overflow-x-hidden"
+      className="min-h-screen bg-[var(--page-bg)] text-[var(--text)] flex flex-col font-sans overflow-x-hidden"
     >
       
       {/* Responsive Top Navbar */}
@@ -317,9 +317,9 @@ export default function DashboardPage() {
         
         {/* Error Alert Banner if fetch fails */}
         {fetchError && (
-          <div className="bg-rose-50 border border-rose-200 p-4 rounded-2xl flex items-center justify-between text-xs text-rose-800 font-medium">
+          <div className="bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800/70 p-4 rounded-2xl flex items-center justify-between text-xs text-rose-800 dark:text-rose-200 font-medium">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{fetchError}</span>
             </div>
             <button
@@ -334,103 +334,103 @@ export default function DashboardPage() {
 
         {/* Success Alert Banner for Tally Export */}
         {exportSuccessMsg && (
-          <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex items-center gap-2 text-xs text-emerald-800 font-semibold animate-in fade-in">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          <div className="bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200 dark:border-emerald-800/70 p-4 rounded-2xl flex items-center gap-2 text-xs text-emerald-800 dark:text-[#4ADE80] font-semibold animate-in fade-in">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#4ADE80] shrink-0" />
             <span>{exportSuccessMsg}</span>
           </div>
         )}
 
-        {/* 5 Summary Stat Cards Grid */}
+        {/* 6 Summary Stat Cards Grid */}
         <section>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-4">
+          <div className="dashboard-stats-grid">
             
             {/* Stat Card 1: Total Invoices */}
-            <div className="bg-[#F4F5F6] p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider">
+            <div className="bg-[var(--card-bg)] p-5 rounded-2xl border border-[var(--border)] shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider leading-snug">
                   Total Invoices
                 </span>
-                <div className="w-9 h-9 rounded-xl bg-blue-100/60 text-[#5C7A99] flex items-center justify-center">
+                <div className="w-9 h-9 shrink-0 rounded-xl bg-slate-200/75 text-slate-700 dark:bg-[#CBD5E1]/15 dark:text-[#CBD5E1] flex items-center justify-center">
                   <FileText className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-[#36454F] mt-3 font-heading">
+              <div className="text-2xl font-extrabold text-[var(--text)] mt-3 font-heading">
                 {isLoading ? (
-                  <span className="animate-pulse bg-slate-300 inline-block h-7 w-14 rounded"></span>
+                  <span className="animate-pulse bg-[var(--border)] inline-block h-7 w-14 rounded"></span>
                 ) : (
                   totalInvoicesCount
                 )}
               </div>
-              <div className="text-[11px] text-[#5C7A99] font-medium mt-1.5 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+              <div className="text-[11px] text-[var(--text-muted)] font-medium mt-1.5 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ADE80] shrink-0" />
                 <span>All time records</span>
               </div>
             </div>
 
             {/* Stat Card 2: This Month's Revenue */}
-            <div className="bg-[#F4F5F6] p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider">
+            <div className="bg-[var(--card-bg)] p-5 rounded-2xl border border-[var(--border)] shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider leading-snug">
                   This Month's Revenue
                 </span>
-                <div className="w-9 h-9 rounded-xl bg-amber-100/60 text-[#F2A104] flex items-center justify-center">
+                <div className="w-9 h-9 shrink-0 rounded-xl bg-amber-100 dark:bg-amber-500/20/80 dark:bg-amber-400/20 text-amber-700 dark:text-[#FBBF24] dark:bg-amber-400/20 dark:text-[#FBBF24] flex items-center justify-center">
                   <TrendingUp className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-[#36454F] mt-3 font-heading">
+              <div className="text-2xl font-extrabold text-[var(--text)] mt-3 font-heading">
                 {isLoading ? (
-                  <span className="animate-pulse bg-slate-300 inline-block h-7 w-24 rounded"></span>
+                  <span className="animate-pulse bg-[var(--border)] inline-block h-7 w-24 rounded"></span>
                 ) : (
                   formatCurrency(thisMonthRevenue)
                 )}
               </div>
-              <div className="text-[11px] text-emerald-600 font-semibold mt-1.5 flex items-center gap-1">
+              <div className="text-[11px] text-emerald-700 dark:text-[#4ADE80] font-semibold mt-1.5 flex items-center gap-1">
                 <span>Current calendar month</span>
               </div>
             </div>
 
             {/* Stat Card 3: Pending Payments */}
-            <div className="bg-[#F4F5F6] p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider">
+            <div className="bg-[var(--card-bg)] p-5 rounded-2xl border border-[var(--border)] shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider leading-snug">
                   Pending Payments
                 </span>
-                <div className="w-9 h-9 rounded-xl bg-amber-100/80 text-amber-700 flex items-center justify-center">
+                <div className="w-9 h-9 shrink-0 rounded-xl bg-orange-100/80 text-orange-700 dark:bg-orange-400/20 dark:text-[#FB923C] flex items-center justify-center">
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-[#36454F] mt-3 font-heading">
+              <div className="text-2xl font-extrabold text-[var(--text)] mt-3 font-heading">
                 {isLoading ? (
-                  <span className="animate-pulse bg-slate-300 inline-block h-7 w-24 rounded"></span>
+                  <span className="animate-pulse bg-[var(--border)] inline-block h-7 w-24 rounded"></span>
                 ) : (
                   formatCurrency(pendingPaymentsAmount)
                 )}
               </div>
-              <div className="text-[11px] text-amber-700 font-medium mt-1.5 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" />
+              <div className="text-[11px] text-orange-700 dark:text-[#FB923C] font-semibold mt-1.5 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{pendingCount} {pendingCount === 1 ? 'invoice' : 'invoices'} pending</span>
               </div>
             </div>
 
-            {/* Stat Card 4: Pending Quotations */}
-            <div className="bg-[#F4F5F6] p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider">
+            {/* Stat Card 4: Active Quotes */}
+            <div className="bg-[var(--card-bg)] p-5 rounded-2xl border border-[var(--border)] shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider leading-snug">
                   Active Quotes
                 </span>
-                <div className="w-9 h-9 rounded-xl bg-indigo-100/80 text-indigo-700 flex items-center justify-center">
+                <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-100/80 text-blue-700 dark:bg-blue-400/20 dark:text-[#93C5FD] flex items-center justify-center">
                   <ClipboardList className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-indigo-900 mt-3 font-heading">
+              <div className="text-2xl font-extrabold text-[var(--text)] mt-3 font-heading">
                 {isLoading ? (
-                  <span className="animate-pulse bg-slate-300 inline-block h-7 w-14 rounded"></span>
+                  <span className="animate-pulse bg-[var(--border)] inline-block h-7 w-14 rounded"></span>
                 ) : (
                   pendingQuotationsCount
                 )}
               </div>
-              <div className="text-[11px] text-indigo-700 font-semibold mt-1.5">
-                <Link to="/quotations" className="hover:underline flex items-center gap-1">
+              <div className="text-[11px] text-blue-700 dark:text-[#93C5FD] font-semibold mt-1.5">
+                <Link to="/quotations" className="hover:underline inline-flex items-center gap-1">
                   <span>View pre-sale quotes</span>
                   <span>→</span>
                 </Link>
@@ -438,24 +438,24 @@ export default function DashboardPage() {
             </div>
 
             {/* Stat Card 5: Active Delivery Challans */}
-            <div className="bg-[#F4F5F6] p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider">
+            <div className="bg-[var(--card-bg)] p-5 rounded-2xl border border-[var(--border)] shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider leading-snug">
                   Active Challans
                 </span>
-                <div className="w-9 h-9 rounded-xl bg-amber-100/80 text-amber-800 flex items-center justify-center">
+                <div className="w-9 h-9 shrink-0 rounded-xl bg-orange-100/80 text-orange-700 dark:bg-orange-400/20 dark:text-[#FB923C] flex items-center justify-center">
                   <Truck className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-[#36454F] mt-3 font-heading">
+              <div className="text-2xl font-extrabold text-[var(--text)] mt-3 font-heading">
                 {isLoading ? (
-                  <span className="animate-pulse bg-slate-300 inline-block h-7 w-14 rounded"></span>
+                  <span className="animate-pulse bg-[var(--border)] inline-block h-7 w-14 rounded"></span>
                 ) : (
                   pendingChallansCount
                 )}
               </div>
-              <div className="text-[11px] text-[#5C7A99] font-semibold mt-1.5">
-                <Link to="/challans" className="hover:underline text-amber-700 flex items-center gap-1">
+              <div className="text-[11px] text-orange-700 dark:text-[#FB923C] font-semibold mt-1.5">
+                <Link to="/challans" className="hover:underline inline-flex items-center gap-1">
                   <span>Goods dispatched</span>
                   <span>→</span>
                 </Link>
@@ -463,23 +463,23 @@ export default function DashboardPage() {
             </div>
 
             {/* Stat Card 6: Invoices This Month */}
-            <div className="bg-[#F4F5F6] p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#5C7A99] uppercase tracking-wider">
+            <div className="bg-[var(--card-bg)] p-5 rounded-2xl border border-[var(--border)] shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider leading-snug">
                   Invoices This Month
                 </span>
-                <div className="w-9 h-9 rounded-xl bg-slate-200/70 text-[#36454F] flex items-center justify-center">
+                <div className="w-9 h-9 shrink-0 rounded-xl bg-slate-200/75 text-slate-700 dark:bg-[#CBD5E1]/15 dark:text-[#CBD5E1] flex items-center justify-center">
                   <Calendar className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-[#36454F] mt-3 font-heading">
+              <div className="text-2xl font-extrabold text-[var(--text)] mt-3 font-heading">
                 {isLoading ? (
-                  <span className="animate-pulse bg-slate-300 inline-block h-7 w-14 rounded"></span>
+                  <span className="animate-pulse bg-[var(--border)] inline-block h-7 w-14 rounded"></span>
                 ) : (
                   invoicesThisMonthCount
                 )}
               </div>
-              <div className="text-[11px] text-[#5C7A99] font-medium mt-1.5">
+              <div className="text-[11px] text-[var(--text-muted)] font-medium mt-1.5">
                 Issued in {now.toLocaleString('default', { month: 'short' })} {currentYear}
               </div>
             </div>
@@ -488,7 +488,7 @@ export default function DashboardPage() {
         </section>
 
         {/* Recent Invoices Card Section */}
-        <section className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-6 space-y-6">
+        <section className="bg-[var(--card-bg)] rounded-2xl shadow-xs border border-[var(--border)] p-6 space-y-6">
           
           {/* Duplicate Error Toast Banner */}
           {duplicateToastError && (
@@ -507,12 +507,12 @@ export default function DashboardPage() {
           )}
 
           {/* Section Header: Title & Create New Invoice Button */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
             <div>
-              <h2 className="text-xl font-bold text-[#36454F] font-heading">
+              <h2 className="text-xl font-bold text-[var(--text)] font-heading">
                 Recent Invoices
               </h2>
-              <p className="text-xs text-[#5C7A99] mt-0.5">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Live view of recent GST tax invoices fetched from Supabase
               </p>
             </div>
@@ -522,16 +522,16 @@ export default function DashboardPage() {
               <button
                 onClick={handleExportTally}
                 disabled={isExporting || isLoading}
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#5C7A99] hover:bg-[#4a637d] text-white font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--navbar-bg)] hover:bg-gray-600 text-white font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer disabled:opacity-50 active:scale-95"
               >
                 {isExporting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#F2A104]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" />
                     <span>Exporting...</span>
                   </>
                 ) : (
                   <>
-                    <FileSpreadsheet className="w-4 h-4 text-[#F2A104]" />
+                    <FileSpreadsheet className="w-4 h-4 text-[var(--primary)]" />
                     <span>Export to Tally</span>
                   </>
                 )}
@@ -539,16 +539,16 @@ export default function DashboardPage() {
 
               <Link
                 to="/challans/new"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F4F5F6] hover:bg-slate-200 text-[#36454F] font-bold text-xs border border-slate-200 shadow-2xs hover:shadow-xs transition-all duration-200 cursor-pointer active:scale-95"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--hover)] hover:bg-[var(--border)] text-[var(--text)] font-bold text-xs border border-[var(--border)] shadow-2xs hover:shadow-xs transition-all duration-200 cursor-pointer active:scale-95"
                 title="Create a Non-Tax Delivery Challan"
               >
-                <Truck className="w-4 h-4 text-[#5C7A99]" />
+                <Truck className="w-4 h-4 text-[var(--text-muted)]" />
                 <span>New Challan</span>
               </Link>
 
               <Link
                 to="/invoice/new"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] font-bold text-xs shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-95"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[#111827] font-bold text-xs shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-95"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>Create New Invoice</span>
@@ -557,28 +557,28 @@ export default function DashboardPage() {
           </div>
 
           {/* Search Bar + Filter Dropdown */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#F4F5F6] p-3.5 rounded-xl border border-slate-200/70">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[var(--hover)] p-3.5 rounded-xl border border-[var(--border)]">
             
             {/* Search Bar */}
             <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-[#5C7A99] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search by Invoice No. or Buyer..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-xs text-[#36454F] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5C7A99] focus:border-transparent transition-all"
+                className="w-full pl-10 pr-4 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all"
               />
             </div>
 
             {/* Filter Dropdown */}
             <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-              <Filter className="w-4 h-4 text-[#5C7A99]" />
-              <span className="text-xs font-semibold text-[#5C7A99]">Status:</span>
+              <Filter className="w-4 h-4 text-[var(--text-muted)]" />
+              <span className="text-xs font-semibold text-[var(--text-muted)]">Status:</span>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="py-2 px-3 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-[#36454F] focus:outline-none focus:ring-2 focus:ring-[#5C7A99] cursor-pointer shadow-2xs"
+                className="py-2 px-3 bg-[var(--card-bg)] border border-[var(--border)] rounded-lg text-xs font-semibold text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer shadow-2xs"
               >
                 <option value="All">All</option>
                 <option value="Paid">Paid</option>
@@ -589,9 +589,9 @@ export default function DashboardPage() {
           </div>
 
           {/* Desktop Recent Invoices Table */}
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200/70">
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--border)]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#36454F] text-white uppercase text-[10px] font-bold tracking-wider">
+              <thead className="bg-[var(--table-header-bg)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase text-[10px] font-bold tracking-wider">
                 <tr>
                   <th className="px-5 py-3.5">Invoice No.</th>
                   <th className="px-5 py-3.5">Buyer Name</th>
@@ -601,17 +601,17 @@ export default function DashboardPage() {
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white text-[#36454F]">
+              <tbody className="divide-y divide-[var(--border)] bg-[var(--card-bg)] text-[var(--text)]">
                 {isLoading ? (
                   // Loading Skeleton Rows
                   Array.from({ length: 4 }).map((_, idx) => (
                     <tr key={idx} className="animate-pulse">
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-24"></div></td>
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-40"></div></td>
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-20"></div></td>
-                      <td className="px-5 py-4"><div className="h-4 bg-slate-200 rounded w-24"></div></td>
-                      <td className="px-5 py-4"><div className="h-5 bg-slate-200 rounded-full w-16"></div></td>
-                      <td className="px-5 py-4 text-right"><div className="h-4 bg-slate-200 rounded w-12 ml-auto"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-24"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-40"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-20"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 bg-[var(--border)] rounded w-24"></div></td>
+                      <td className="px-5 py-4"><div className="h-5 bg-[var(--border)] rounded-full w-16"></div></td>
+                      <td className="px-5 py-4 text-right"><div className="h-4 bg-[var(--border)] rounded w-12 ml-auto"></div></td>
                     </tr>
                   ))
                 ) : filteredInvoices.length > 0 ? (
@@ -624,25 +624,25 @@ export default function DashboardPage() {
                     const isPaid = statusVal.toLowerCase() === 'paid';
 
                     return (
-                      <tr key={inv.id || invNo} className="hover:bg-[#F4F5F6]/60 transition-colors">
-                        <td className="px-5 py-4 font-bold text-[#36454F] font-mono">
+                      <tr key={inv.id || invNo} className="even:bg-[var(--zebra-bg)] hover:bg-[var(--hover)] transition-colors">
+                        <td className="px-5 py-4 font-bold text-[var(--text)] font-mono">
                           {invNo}
                         </td>
-                        <td className="px-5 py-4 font-semibold text-slate-800">
+                        <td className="px-5 py-4 font-semibold text-[var(--text)]">
                           {buyerName}
                         </td>
-                        <td className="px-5 py-4 text-[#5C7A99]">
+                        <td className="px-5 py-4 text-[var(--text-muted)]">
                           {formatDate(invDate)}
                         </td>
-                        <td className="px-5 py-4 font-bold font-mono text-[#36454F]">
+                        <td className="px-5 py-4 font-bold font-mono text-[var(--text)]">
                           {formatCurrency(amountVal)}
                         </td>
                         <td className="px-5 py-4">
                           <span
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${
                               isPaid
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-800 dark:text-[#4ADE80] border-emerald-200 dark:border-emerald-800/70'
+                                : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-amber-700/60'
                             }`}
                           >
                             <span
@@ -657,7 +657,7 @@ export default function DashboardPage() {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => navigate(`/invoice/${inv.id}`)}
-                              className="p-2 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                              className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                               title="View Invoice"
                             >
                               <Eye className="w-4 h-4" />
@@ -665,18 +665,18 @@ export default function DashboardPage() {
                             <button
                               onClick={() => handleDuplicate(inv)}
                               disabled={duplicatingId === inv.id}
-                              className="p-2 text-[#5C7A99] hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
+                              className="p-2 text-[var(--text-muted)] hover:text-purple-600 dark:hover:text-purple-300 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/45 dark:bg-purple-950/45 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
                               title="Duplicate"
                             >
                               {duplicatingId === inv.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                                <Loader2 className="w-4 h-4 animate-spin text-purple-600 dark:text-purple-300" />
                               ) : (
                                 <Copy className="w-4 h-4" />
                               )}
                             </button>
                             <button
                               onClick={() => navigate(`/invoice/${inv.id}`)}
-                              className="p-2 text-[#5C7A99] hover:text-[#36454F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                              className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--hover)] rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                               title="Download PDF / Print"
                             >
                               <Download className="w-4 h-4" />
@@ -686,7 +686,7 @@ export default function DashboardPage() {
                                 setDeleteError(null);
                                 setInvoiceToDelete(inv);
                               }}
-                              className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                              className="p-2 text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/45 dark:bg-rose-950/45 rounded-lg transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                               title="Delete Invoice"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -699,18 +699,18 @@ export default function DashboardPage() {
                 ) : (
                   // Empty State Handling
                   <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-[#5C7A99]">
+                    <td colSpan={6} className="px-5 py-12 text-center text-[var(--text-muted)]">
                       <div className="max-w-sm mx-auto space-y-3">
-                        <FileText className="w-10 h-10 text-slate-300 mx-auto" />
-                        <h4 className="text-sm font-bold text-[#36454F]">No invoices yet — create your first one!</h4>
-                        <p className="text-xs text-slate-400">
+                        <FileText className="w-10 h-10 text-[var(--text-muted)] mx-auto" />
+                        <h4 className="text-sm font-bold text-[var(--text)]">No invoices yet — create your first one!</h4>
+                        <p className="text-xs text-[var(--text-muted)]">
                           {searchQuery || filterStatus !== 'All' 
                             ? 'No invoices match your search or status filter.' 
                             : 'Start issuing compliant GST invoices for Krishna Engineering.'}
                         </p>
                         <Link
                           to="/invoice/new"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F2A104] text-[#36454F] font-bold text-xs shadow-sm hover:bg-[#d88f00] transition-colors mt-2"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--primary)] text-[#111827] font-bold text-xs shadow-sm hover:bg-[var(--primary-hover)] transition-colors mt-2"
                         >
                           <PlusCircle className="w-4 h-4" />
                           <span>Create First Invoice</span>
@@ -727,10 +727,10 @@ export default function DashboardPage() {
           <div className="block md:hidden space-y-3">
             {isLoading ? (
               Array.from({ length: 3 }).map((_, idx) => (
-                <div key={idx} className="p-4 bg-white rounded-xl border border-slate-200 animate-pulse space-y-3">
-                  <div className="h-4 bg-slate-200 rounded w-24"></div>
-                  <div className="h-4 bg-slate-200 rounded w-36"></div>
-                  <div className="h-4 bg-slate-200 rounded w-20"></div>
+                <div key={idx} className="p-4 bg-[var(--card-bg)] rounded-xl border border-[var(--border)] animate-pulse space-y-3">
+                  <div className="h-4 bg-[var(--border)] rounded w-24"></div>
+                  <div className="h-4 bg-[var(--border)] rounded w-36"></div>
+                  <div className="h-4 bg-[var(--border)] rounded w-20"></div>
                 </div>
               ))
             ) : filteredInvoices.length > 0 ? (
@@ -745,15 +745,15 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={inv.id || invNo}
-                    className="p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-3"
+                    className="p-4 bg-[var(--card-bg)] rounded-xl border border-[var(--border)] shadow-2xs space-y-3"
                   >
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                      <span className="font-bold font-mono text-sm text-[#36454F]">{invNo}</span>
+                    <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                      <span className="font-bold font-mono text-sm text-[var(--text)]">{invNo}</span>
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                           isPaid
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-800 dark:text-[#4ADE80] border-emerald-200 dark:border-emerald-800/70'
+                            : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-amber-700/60'
                         }`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${isPaid ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
@@ -763,35 +763,35 @@ export default function DashboardPage() {
 
                     <div className="space-y-1 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-[#5C7A99] font-medium">Buyer:</span>
-                        <span className="font-semibold text-[#36454F] text-right truncate max-w-[180px]">{buyerName}</span>
+                        <span className="text-[var(--text-muted)] font-medium">Buyer:</span>
+                        <span className="font-semibold text-[var(--text)] text-right truncate max-w-[180px]">{buyerName}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#5C7A99] font-medium">Date:</span>
-                        <span className="text-slate-600">{formatDate(invDate)}</span>
+                        <span className="text-[var(--text-muted)] font-medium">Date:</span>
+                        <span className="text-[var(--text-muted)]">{formatDate(invDate)}</span>
                       </div>
-                      <div className="flex justify-between items-center pt-1 border-t border-slate-100 mt-1">
-                        <span className="text-[#5C7A99] font-medium">Total Amount:</span>
-                        <span className="font-bold font-mono text-sm text-[#36454F]">{formatCurrency(amountVal)}</span>
+                      <div className="flex justify-between items-center pt-1 border-t border-[var(--border)] mt-1">
+                        <span className="text-[var(--text-muted)] font-medium">Total Amount:</span>
+                        <span className="font-bold font-mono text-sm text-[var(--text)]">{formatCurrency(amountVal)}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
                       <button
                         onClick={() => navigate(`/invoice/${inv.id}`)}
-                        className="flex-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#36454F] text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
+                        className="flex-1 py-2 rounded-lg bg-[var(--hover)] hover:bg-[var(--border)] text-[var(--text)] text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
                       >
-                        <Eye className="w-4 h-4 text-[#5C7A99]" />
+                        <Eye className="w-4 h-4 text-[var(--text-muted)]" />
                         <span>View</span>
                       </button>
                       <button
                         onClick={() => handleDuplicate(inv)}
                         disabled={duplicatingId === inv.id}
-                        className="flex-1 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer disabled:opacity-50"
+                        className="flex-1 py-2 rounded-lg bg-purple-50 dark:bg-purple-950/45 hover:bg-purple-100 dark:hover:bg-purple-500/25 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer disabled:opacity-50"
                         title="Duplicate"
                       >
                         {duplicatingId === inv.id ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                          <Loader2 className="w-4 h-4 animate-spin text-purple-600 dark:text-purple-300" />
                         ) : (
                           <Copy className="w-4 h-4" />
                         )}
@@ -799,9 +799,9 @@ export default function DashboardPage() {
                       </button>
                       <button
                         onClick={() => navigate(`/invoice/${inv.id}`)}
-                        className="flex-1 py-2 rounded-lg bg-[#5C7A99] hover:bg-[#4a637d] text-white text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
+                        className="flex-1 py-2 rounded-lg bg-[var(--navbar-bg)] hover:bg-gray-600 text-white text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
                       >
-                        <Download className="w-4 h-4 text-[#F2A104]" />
+                        <Download className="w-4 h-4 text-[var(--primary)]" />
                         <span>PDF</span>
                       </button>
                       <button
@@ -809,7 +809,7 @@ export default function DashboardPage() {
                           setDeleteError(null);
                           setInvoiceToDelete(inv);
                         }}
-                        className="py-2 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
+                        className="py-2 px-3 rounded-lg bg-rose-50 dark:bg-rose-950/45 hover:bg-rose-100 dark:hover:bg-rose-900/50 dark:bg-rose-900/45 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
                         title="Delete Invoice"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -819,15 +819,15 @@ export default function DashboardPage() {
                 );
               })
             ) : (
-              <div className="p-8 text-center text-[#5C7A99] bg-white rounded-xl border border-slate-200">
-                <FileText className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs font-bold text-[#36454F]">No invoices found</p>
+              <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--card-bg)] rounded-xl border border-[var(--border)]">
+                <FileText className="w-8 h-8 text-[var(--text-muted)] mx-auto mb-2" />
+                <p className="text-xs font-bold text-[var(--text)]">No invoices found</p>
               </div>
             )}
           </div>
 
           {/* Footer note inside section */}
-          <div className="flex items-center justify-between text-[11px] text-[#5C7A99] pt-1">
+          <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-1">
             <span>Showing {filteredInvoices.length} of {invoices.length} total invoices</span>
             <span>All values include 18% GST standard rate</span>
           </div>
@@ -837,8 +837,8 @@ export default function DashboardPage() {
       </main>
 
       {/* App Footer */}
-      <footer className="bg-white border-t border-slate-200 py-4 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-[#5C7A99]">
+      <footer className="bg-[var(--card-bg)] border-t border-[var(--border)] py-4 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-[var(--text-muted)]">
           © {new Date().getFullYear()} Krishna Engineering. All GST calculations compliant with CGST/SGST/IGST Act.
         </div>
       </footer>
@@ -850,35 +850,35 @@ export default function DashboardPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+            className="fixed inset-0 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 z-50"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2 }}
-              className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+              className="bg-[var(--card-bg)] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[var(--border)] space-y-4"
             >
               
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-5 h-5 text-rose-600" />
+                <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/45 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-[#36454F] font-heading">Delete Invoice</h3>
-                  <p className="text-xs text-[#5C7A99]">This action cannot be undone.</p>
+                  <h3 className="text-lg font-bold text-[var(--text)] font-heading">Delete Invoice</h3>
+                  <p className="text-xs text-[var(--text-muted)]">This action cannot be undone.</p>
                 </div>
               </div>
 
               {deleteError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-xl">
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold rounded-xl">
                   {deleteError}
                 </div>
               )}
 
-              <p className="text-xs text-[#36454F] leading-relaxed">
+              <p className="text-xs text-[var(--text)] leading-relaxed">
                 Are you sure you want to delete Invoice{' '}
-                <span className="font-bold font-mono text-[#36454F]">
+                <span className="font-bold font-mono text-[var(--text)]">
                   #{invoiceToDelete.invoice_no || invoiceToDelete.id}
                 </span>
                 ? This cannot be undone.
@@ -889,7 +889,7 @@ export default function DashboardPage() {
                   type="button"
                   disabled={isDeleting}
                   onClick={() => setInvoiceToDelete(null)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-[#36454F] text-xs font-bold rounded-xl transition-all duration-150 active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 bg-[var(--hover)] hover:bg-[var(--border)] text-[var(--text)] text-xs font-bold rounded-xl transition-all duration-150 active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>

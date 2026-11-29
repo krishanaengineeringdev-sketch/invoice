@@ -104,23 +104,23 @@ export default function BuyerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="buyer-modal-title"
     >
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-[var(--card-bg)] rounded-2xl shadow-2xl border border-[var(--border)] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="bg-[#36454F] text-white px-5 py-4 flex items-center justify-between">
+        <div className="bg-[var(--navbar-bg)] text-[var(--navbar-text)] px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#F2A104] text-[#36454F] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[var(--primary)] text-[#111827] flex items-center justify-center">
               <Building2 className="w-4 h-4" />
             </div>
             <div>
               <h2 id="buyer-modal-title" className="text-sm font-bold tracking-tight">
                 {editingBuyer ? 'Edit Buyer' : 'Add New Buyer'}
               </h2>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px] text-gray-300">
                 {editingBuyer ? 'Update saved buyer details' : 'Save buyer to master directory'}
               </p>
             </div>
@@ -128,7 +128,7 @@ export default function BuyerModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
+            className="p-2 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -138,15 +138,15 @@ export default function BuyerModal({
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
           {formError && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 rounded-xl flex items-start gap-2 font-semibold">
+            <div className="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 px-3.5 py-2.5 rounded-xl flex items-start gap-2 font-semibold">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{formError}</span>
             </div>
           )}
 
           <div>
-            <label className="block font-bold text-[#36454F] mb-1">
-              Buyer Name <span className="text-rose-500">*</span>
+            <label className="block font-bold text-[var(--text)] mb-1">
+              Buyer Name <span className="text-rose-500 dark:text-rose-400">*</span>
             </label>
             <input
               type="text"
@@ -154,27 +154,27 @@ export default function BuyerModal({
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Lakshmi Machine Works Ltd"
               autoFocus
-              className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none min-h-[44px]"
+              className="w-full px-3.5 py-2.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-semibold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none min-h-[44px]"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-[#36454F] mb-1">
-              Address <span className="text-rose-500">*</span>
+            <label className="block font-bold text-[var(--text)] mb-1">
+              Address <span className="text-rose-500 dark:text-rose-400">*</span>
             </label>
             <textarea
               rows={3}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street, Area, City, State - PIN"
-              className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none"
+              className="w-full px-3.5 py-2.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[#36454F] mb-1">
-                GSTIN <span className="text-[11px] font-normal text-[#5C7A99]">(Blank = UNREGISTERED)</span>
+              <label className="block font-bold text-[var(--text)] mb-1">
+                GSTIN <span className="text-[11px] font-normal text-[var(--text-muted)]">(Blank = UNREGISTERED)</span>
               </label>
               <input
                 type="text"
@@ -190,39 +190,39 @@ export default function BuyerModal({
                   }
                 }}
                 placeholder="33AAACL1234A1Z5"
-                className={`w-full px-3.5 py-2.5 bg-white border rounded-xl font-mono uppercase text-[#36454F] focus:ring-2 focus:outline-none min-h-[44px] ${
+                className={`w-full px-3.5 py-2.5 bg-[var(--card-bg)] border rounded-xl font-mono uppercase text-[var(--text)] focus:ring-2 focus:outline-none min-h-[44px] ${
                   gstin && !gstinValidation.valid
                     ? 'border-rose-400 focus:ring-rose-300'
-                    : 'border-slate-200 focus:ring-[#5C7A99]'
+                    : 'border-[var(--border)] focus:ring-[var(--primary)]'
                 }`}
               />
               {gstin && gstinValidation.valid && (
-                <p className="text-[10px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
+                <p className="text-[10px] text-emerald-600 dark:text-[#4ADE80] font-semibold mt-1 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" /> Valid 15-char GSTIN
                 </p>
               )}
               {gstin && !gstinValidation.valid && (
-                <p className="text-[10px] text-rose-600 font-semibold mt-1">
+                <p className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold mt-1">
                   Must be 15-char GSTIN (e.g. 33AKDPD9814C1ZN)
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block font-bold text-[#36454F] mb-1">Phone</label>
+              <label className="block font-bold text-[var(--text)] mb-1">Phone</label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="e.g. 98422 12345"
-                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none min-h-[44px]"
+                className="w-full px-3.5 py-2.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none min-h-[44px]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-[#36454F] mb-1">
-              State <span className="text-[11px] font-normal text-[#5C7A99]">(Auto-filled from GSTIN, editable)</span>
+            <label className="block font-bold text-[var(--text)] mb-1">
+              State <span className="text-[11px] font-normal text-[var(--text-muted)]">(Auto-filled from GSTIN, editable)</span>
             </label>
             <StateDropdown
               valueCode={stateCode}
@@ -237,41 +237,41 @@ export default function BuyerModal({
           </div>
 
           <div>
-            <label className="block font-bold text-[#36454F] mb-1">Email</label>
+            <label className="block font-bold text-[var(--text)] mb-1">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="accounts@company.com"
-              className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none min-h-[44px]"
+              className="w-full px-3.5 py-2.5 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none min-h-[44px]"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-[#36454F] mb-1">Notes</label>
+            <label className="block font-bold text-[var(--text)] mb-1">Notes</label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional payment terms, contact person, or delivery notes..."
-              className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-medium text-[#36454F] focus:ring-2 focus:ring-[#5C7A99] focus:outline-none resize-none"
+              className="w-full px-3.5 py-2 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl font-medium text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:outline-none resize-none"
             />
           </div>
 
           {/* Actions */}
-          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[var(--border)]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#36454F] font-bold transition-colors cursor-pointer min-h-[44px]"
+              className="px-4 py-2.5 rounded-xl bg-[var(--hover)] hover:bg-[var(--border)] text-[var(--text)] font-bold transition-colors cursor-pointer min-h-[44px]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl bg-[#F2A104] hover:bg-[#d88f00] text-[#36454F] font-bold transition-all cursor-pointer shadow-xs flex items-center gap-2 min-h-[44px] disabled:opacity-60"
+              className="px-5 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[#111827] font-bold transition-all cursor-pointer shadow-xs flex items-center gap-2 min-h-[44px] disabled:opacity-60"
             >
               {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>{editingBuyer ? 'Update Buyer' : 'Save Buyer'}</span>
